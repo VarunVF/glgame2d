@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include <glad/glad.h>
+#include <glgame2d/OpenGL.hpp>
 #include <GLFW/glfw3.h>
 
 #include "glgame2d/GLCall.hpp"

@@ -2,7 +2,7 @@
 
 #include <type_traits>
 
-#include <glad/glad.h>
+#include <glgame2d/OpenGL.hpp>
 
 #include "common.hpp"
 #include <glgame2d/Renderer.hpp>

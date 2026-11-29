@@ -3,7 +3,7 @@
 
 #include <cstddef>
 
-#include <glad/glad.h>
+#include <glgame2d/OpenGL.hpp>
 #include <GLFW/glfw3.h>
 
 #include "common.hpp"

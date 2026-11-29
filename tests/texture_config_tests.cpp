@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include <glad/glad.h>
+#include <glgame2d/OpenGL.hpp>
 
 #include "common.hpp"
 #include <glgame2d/Renderer.hpp>
