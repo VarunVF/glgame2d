@@ -18,24 +18,62 @@ TEST_CASE("Texture loading", "[Texture]")
     SECTION("Placeholder texture works")
     {
         glgame2d::Texture texture = glgame2d::Texture::makePlaceholder();
-        REQUIRE(texture.textureID() != 0);        
+        REQUIRE(texture.textureID() != 0);
+        REQUIRE(!texture.isLoaded());
     }
 
     SECTION("Loading Texture with nonexistent path makes placeholder")
     {
         glgame2d::Texture texture{ "this/path/is/invalid" };
         REQUIRE(texture.textureID() != 0);
+        REQUIRE(!texture.isLoaded());
     }
 
     SECTION("Loading Texture with valid path gives valid texture ID")
     {
         glgame2d::Texture texture{ "assets/container.jpg" };
         REQUIRE(texture.textureID() != 0);
+        REQUIRE(texture.isLoaded());
 
         GLint width = 0;
         texture.bind();
         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width);
         REQUIRE(width == 512);
+    }
+}
+
+TEST_CASE("Texture isLoaded cases", "[Texture]")
+{
+    glgame2d::Window window = makeWindow();
+	glgame2d::Renderer renderer{};
+
+    SECTION("From raw pixels")
+    {
+        const uint8_t data[] = {};
+        glgame2d::Texture texture{glgame2d::Texture::InitFromPixelsParams{
+            .width = 0,
+            .height = 0,
+            .pixelData = data,
+            .dataFormat = glgame2d::DataFormat::RED,
+            .internalFormat = glgame2d::InternalFormat::R8,
+            .config = {}
+        }};
+        REQUIRE(texture.isLoaded());
+    }
+
+    SECTION("Default constructor")
+    {
+        REQUIRE(!glgame2d::Texture{}.isLoaded());
+    }
+
+    SECTION("Moved placeholder")
+    {
+        glgame2d::Texture placeholder = glgame2d::Texture::makePlaceholder();
+        REQUIRE(!placeholder.isLoaded());
+
+        glgame2d::Texture another = std::move(placeholder);
+        REQUIRE(!placeholder.isLoaded());
+        REQUIRE(!another.isLoaded());
     }
 }
 
@@ -59,11 +97,15 @@ TEST_CASE("Texture semantics", "[Texture]")
         glgame2d::Texture a{ "assets/container.jpg" };
         unsigned int movingID = a.textureID();
         REQUIRE(movingID != 0);
+        REQUIRE(a.isLoaded());
 
         glgame2d::Texture b = std::move(a);
         REQUIRE(b.textureID() == movingID);
         REQUIRE(glIsTexture(movingID) == GL_TRUE);
         REQUIRE(a.textureID() == 0);
+
+        REQUIRE(!a.isLoaded());
+        REQUIRE(b.isLoaded());
     }
 
     SECTION("Move assignment operator")
@@ -71,16 +113,21 @@ TEST_CASE("Texture semantics", "[Texture]")
         glgame2d::Texture a{ "assets/container.jpg" };
         unsigned int movingID = a.textureID();
         REQUIRE(movingID != 0);
+        REQUIRE(a.isLoaded());
 
         glgame2d::Texture b{ "assets/awesomeface.png" };
         unsigned int expiringID = b.textureID();
         REQUIRE(expiringID != 0);
+        REQUIRE(b.isLoaded());
 
         b = std::move(a);
         REQUIRE(glIsTexture(expiringID) == GL_FALSE);
         REQUIRE(b.textureID() == movingID);
         REQUIRE(glIsTexture(movingID) == GL_TRUE);
         REQUIRE(a.textureID() == 0);
+
+        REQUIRE(!a.isLoaded());
+        REQUIRE(b.isLoaded());
     }
 
     SECTION("Texture resource should be freed when it goes out of scope")
@@ -89,6 +136,8 @@ TEST_CASE("Texture semantics", "[Texture]")
         {
             glgame2d::Texture texture{ "assets/container.jpg" };
             id = texture.textureID();
+            REQUIRE(texture.textureID() != 0);
+            REQUIRE(texture.isLoaded());
         }
     
         REQUIRE(glIsTexture(id) == GL_FALSE);

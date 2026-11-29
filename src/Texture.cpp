@@ -64,7 +64,7 @@ struct GlConfig {
 
 
 Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
-    : m_TextureID{ 0 }
+    : m_TextureID{ 0 }, m_isLoaded{ false }
 {
     ensureContextOrAbort();
 
@@ -92,25 +92,29 @@ Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
     );
     stbi_image_free(data);
     logging::info("[Texture] Loaded '{}', file has {} channel(s)", assetPath.string(), nrChannels);
+    m_isLoaded = true;
 }
 
 Texture::Texture(Texture::InitFromPixelsParams params)
-    : m_TextureID{ 0 }
+    : m_TextureID{ 0 }, m_isLoaded{ false }
 {
     ensureContextOrAbort();
 
     initFromPixels(*this, params);
+    m_isLoaded = true;
 }
 
 Texture::Texture()
-    : m_TextureID{ 0 }
+    : m_TextureID{ 0 }, m_isLoaded{ false }
 {
 }
 
 Texture::Texture(Texture&& other) noexcept
 {
     m_TextureID = other.m_TextureID;
+    m_isLoaded = other.m_isLoaded;
     other.m_TextureID = 0;
+    other.m_isLoaded = false;
 }
 
 Texture& Texture::operator=(Texture&& other) noexcept
@@ -118,19 +122,22 @@ Texture& Texture::operator=(Texture&& other) noexcept
     if (this != &other) {
         GLCall( glDeleteTextures(1, &m_TextureID) );
         m_TextureID = other.m_TextureID;
+        m_isLoaded = other.m_isLoaded;
         other.m_TextureID = 0;
+        other.m_isLoaded = false;
     }
     return *this;
 }
 
-Texture::~Texture() {
+Texture::~Texture()
+{
     GLCall( glDeleteTextures(1, &m_TextureID) );
 }
 
 
 Texture Texture::makePlaceholder()
 {
-    Texture texture;
+    Texture texture{};
     initAsPlaceholder(texture);
     return texture;
 }
@@ -141,8 +148,14 @@ void Texture::bind(unsigned int slot) const
     GLCall(glBindTexture(GL_TEXTURE_2D, m_TextureID));
 }
 
-unsigned int Texture::textureID() const {
+unsigned int Texture::textureID() const
+{
     return m_TextureID;
+}
+
+bool Texture::isLoaded() const
+{
+    return m_isLoaded;
 }
 
 void Texture::initFromPixels(Texture& texture, InitFromPixelsParams params)

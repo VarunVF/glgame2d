@@ -59,6 +59,9 @@ public:
     void bind(unsigned int slot = 0) const;
     unsigned int textureID() const;
 
+    // Was the texture was loaded correctly?
+    bool isLoaded() const;
+
 private:
     static void initFromPixels(Texture& texture, InitFromPixelsParams params);
     static void initAsPlaceholder(Texture& texture);
@@ -67,6 +70,7 @@ private:
 
 private:
     unsigned int m_TextureID;
+    bool m_isLoaded;
 };
 
 
