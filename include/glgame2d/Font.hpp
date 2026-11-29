@@ -6,6 +6,8 @@
 
 #include <stb_truetype.h>
 
+#include "glgame2d/Texture.hpp"
+
 
 namespace glgame2d {
 
@@ -39,7 +41,7 @@ private:
     stbtt_packedchar m_PackedChars[charsToIncludeInFontAtlas];
     stbtt_aligned_quad m_AlignedQuads[charsToIncludeInFontAtlas];
 
-    unsigned int m_FontTextureID;
+    Texture m_FontTexture;
 };
 
 

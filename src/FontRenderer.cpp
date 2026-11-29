@@ -188,7 +188,7 @@ void FontRenderer::useShaderProgram(bool use)
 void FontRenderer::bindFontTexture(const Font& font, uint8_t slot)
 {
     GLCall( glActiveTexture(GL_TEXTURE0 + slot) );
-    GLCall( glBindTexture(GL_TEXTURE_2D, font.m_FontTextureID) );
+    GLCall( glBindTexture(GL_TEXTURE_2D, font.textureID()) );
 
     // bind before uploading uniform
     useShaderProgram(true);

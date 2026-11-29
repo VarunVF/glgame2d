@@ -6,9 +6,7 @@
 #include <fstream>
 #include <vector>
 
-#include "glgame2d/OpenGL.hpp"
-
-#include "glgame2d/GLCall.hpp"
+#include "glgame2d/Texture.hpp"
 #include "glgame2d/ensureContextOrAbort.hpp"
 #include "glgame2d/logging.hpp"
 
@@ -19,7 +17,7 @@ namespace glgame2d {
 Font::Font(const std::filesystem::path& fontFilePath, float fontSize)
     : m_FontFilePath{ fontFilePath }, m_LineHeight{ 0.0f }, m_FontSize{ fontSize },
     m_PackedChars{}, m_AlignedQuads{},
-    m_FontTextureID{ 0 }
+    m_FontTexture{}
 {
     ensureContextOrAbort();
 
@@ -35,7 +33,7 @@ Font::Font(const std::filesystem::path& fontFilePath, float fontSize)
 
 unsigned int Font::textureID() const
 {
-    return m_FontTextureID;
+    return m_FontTexture.textureID();
 }
 
 std::vector<uint8_t> Font::setupFont(const std::filesystem::path& fontFile)
@@ -129,18 +127,20 @@ void Font::setupFontTexture(const std::vector<uint8_t>& fontTextureData)
     // If we got to this point, the data should be valid and non-empty
     assert(fontTextureData.size() == fontAtlasWidth * fontAtlasHeight);
 
-    GLCall(glGenTextures(1, &m_FontTextureID));
-    GLCall(glBindTexture(GL_TEXTURE_2D, m_FontTextureID));
-
-    // The given texture data is a single channel 1 byte per pixel data 
-    GLCall(glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, fontAtlasWidth, fontAtlasHeight, 0, GL_RED, GL_UNSIGNED_BYTE, fontTextureData.data()));
-
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
-
-    GLCall(glBindTexture(GL_TEXTURE_2D, 0));
+    TextureConfig fontTextureConfig{
+        FilterMode::Linear,
+        WrapMode::ClampToEdge,
+    };
+    m_FontTexture = Texture{
+        Texture::InitFromPixelsParams{
+            .width = fontAtlasWidth,
+            .height = fontAtlasHeight,
+            .pixelData = fontTextureData.data(),
+            .dataFormat = DataFormat::RED,
+            .internalFormat = InternalFormat::R8,
+            .config = fontTextureConfig,
+        }
+    };
 }
 
 
