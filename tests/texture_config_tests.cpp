@@ -8,15 +8,9 @@
 #include <glgame2d/Window.hpp>
 
 
-using Filter = glgame2d::Texture::FilterMode;
-using Wrap = glgame2d::Texture::WrapMode;
-using Config = glgame2d::Texture::Config;
-
-// Check default filter and wrap modes
-// The engine's draw path depends on repeat wrapping,
-// so the default must stay on Repeat until that dependency is removed.
-static_assert(Config{}.filterMode == Filter::Linear);
-static_assert(Config{}.wrapMode == Wrap::Repeat);
+using Filter = glgame2d::FilterMode;
+using Wrap = glgame2d::WrapMode;
+using Config = glgame2d::TextureConfig;
 
 
 namespace {
@@ -56,6 +50,15 @@ void requireSamplerState(const glgame2d::Texture& texture, GLint filter, GLint w
 } // namespace
 
 
+TEST_CASE("Default config", "[Texture]")
+{
+    // Check default filter and wrap modes
+    // The engine's draw path depends on repeat wrapping,
+    // so the default must stay on Repeat until that dependency is removed.
+    REQUIRE(Config{}.filterMode == Filter::Linear);
+    REQUIRE(Config{}.wrapMode == Wrap::Repeat);
+}
+
 TEST_CASE("Texture config", "[Texture]")
 {
     glgame2d::Window window = makeWindow();
@@ -70,28 +73,28 @@ TEST_CASE("Texture config", "[Texture]")
     SECTION("Linear filtering with clamp to edge")
     {
         glgame2d::Texture texture{ "assets/container.jpg",
-            { .filterMode = Filter::Linear, .wrapMode = Wrap::ClampToEdge } };
+            glgame2d::TextureConfig{ Filter::Linear, Wrap::ClampToEdge } };
         requireSamplerState(texture, GL_LINEAR, GL_CLAMP_TO_EDGE);
     }
 
     SECTION("Nearest filtering with clamp to edge")
     {
         glgame2d::Texture texture{ "assets/container.jpg",
-            { .filterMode = Filter::Nearest, .wrapMode = Wrap::ClampToEdge } };
+            glgame2d::TextureConfig{ Filter::Nearest, Wrap::ClampToEdge } };
         requireSamplerState(texture, GL_NEAREST, GL_CLAMP_TO_EDGE);
     }
 
     SECTION("Nearest filtering with repeat")
     {
         glgame2d::Texture texture{ "assets/container.jpg",
-            { .filterMode = Filter::Nearest, .wrapMode = Wrap::Repeat } };
+            glgame2d::TextureConfig{ Filter::Nearest, Wrap::Repeat } };
         requireSamplerState(texture, GL_NEAREST, GL_REPEAT);
     }
 
     SECTION("Linear filtering with mirrored repeat")
     {
         glgame2d::Texture texture{ "assets/container.jpg",
-            { .filterMode = Filter::Linear, .wrapMode = Wrap::MirroredRepeat } };
+            glgame2d::TextureConfig{ Filter::Linear, Wrap::MirroredRepeat } };
         requireSamplerState(texture, GL_LINEAR, GL_MIRRORED_REPEAT);
     }
 }

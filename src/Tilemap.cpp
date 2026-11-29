@@ -14,7 +14,7 @@
 namespace glgame2d {
 
 
-Tilemap::Tilemap(const char* tilemapPath)
+Tilemap::Tilemap(const char* tilemapPath, TextureConfig config)
     : m_MapInfo{},
     m_Tilesets{}, m_TileLayers{}, m_ObjectLayers{},
     m_Rects{}, m_Neighbours{{
@@ -76,7 +76,7 @@ Tilemap::Tilemap(const char* tilemapPath)
         {
             m_Tilesets.emplace_back(
                 firstgid,
-                imagePath.lexically_normal().string(),
+                Texture{ imagePath.lexically_normal(), config },
                 tilesetInfoJson["columns"],
                 static_cast<int>(tilesetImageHeight / tilesetTileHeight),
                 tilesetInfoJson["imagewidth"],
@@ -91,7 +91,6 @@ Tilemap::Tilemap(const char* tilemapPath)
             m_Tilesets.emplace_back(
                 firstgid,
                 Texture::makePlaceholder(),
-                "placeholder",
                 tilesetInfoJson["columns"],
                 static_cast<int>(tilesetImageHeight / tilesetTileHeight),
                 tilesetInfoJson["imagewidth"],

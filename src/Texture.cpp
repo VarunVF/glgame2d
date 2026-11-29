@@ -19,18 +19,18 @@ namespace {
 
 
 struct GlConfig {
-    GlConfig(Texture::Config config)
+    GlConfig(TextureConfig config)
     {
         filterMode = realFilterMode(config.filterMode);
         wrapMode = realWrapMode(config.wrapMode);
     }
 
-    static int realFilterMode(Texture::FilterMode filterMode)
+    static int realFilterMode(FilterMode filterMode)
     {
         switch (filterMode) {
-            case Texture::FilterMode::Linear:
+            case FilterMode::Linear:
                 return GL_LINEAR;
-            case Texture::FilterMode::Nearest:
+            case FilterMode::Nearest:
                 return GL_NEAREST;
         }
 
@@ -39,18 +39,18 @@ struct GlConfig {
         return GL_LINEAR;
     }
 
-    static int realWrapMode(Texture::WrapMode wrapMode)
+    static int realWrapMode(WrapMode wrapMode)
     {
         switch (wrapMode) {
-            case Texture::WrapMode::Repeat:
+            case WrapMode::Repeat:
                 return GL_REPEAT;
-            case Texture::WrapMode::MirroredRepeat:
+            case WrapMode::MirroredRepeat:
                 return GL_MIRRORED_REPEAT;
-            case Texture::WrapMode::ClampToEdge:
+            case WrapMode::ClampToEdge:
                 return GL_CLAMP_TO_EDGE;
         }
 
-        logging::warn("[Texture] Unknown wrap mode: ({})", static_cast<int>(wrapMode));
+        logging::warn("[Texture] Unknown wrap mode ({})", static_cast<int>(wrapMode));
         assert(false && "Unknown wrap mode");
         return GL_CLAMP_TO_EDGE;
     }
@@ -63,42 +63,43 @@ struct GlConfig {
 } // namespace
 
 
-Texture::Texture(const std::filesystem::path& assetPath, Config config)
+Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
     : m_TextureID{ 0 }
 {
     ensureContextOrAbort();
 
-    GlConfig realConfig{ config };
-
     int width, height, nrChannels;
     stbi_set_flip_vertically_on_load(true);
     std::string assetPathStr = assetPath.string();
-    unsigned char *data = stbi_load(assetPathStr.c_str(), &width, &height, &nrChannels, 0);
-    if (!data)
-    {
+    unsigned char *data = stbi_load(assetPathStr.c_str(), &width, &height, &nrChannels, 4);
+    if (!data) {
         logging::warn("[Texture] Failed to load texture: '{}'", assetPathStr);
-        stbi_image_free(data);
         initAsPlaceholder(*this);
         return;
     }
 
-    GLCall( glGenTextures(1, &m_TextureID) );
-    GLCall( glActiveTexture(GL_TEXTURE0) );
-    GLCall( glBindTexture(GL_TEXTURE_2D, m_TextureID) );
-    GLCall( glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, realConfig.wrapMode) );
-    GLCall( glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, realConfig.wrapMode) );
-    GLCall( glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, realConfig.filterMode) );
-    GLCall( glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, realConfig.filterMode) );
-    GLenum format = nrChannels == 4 ? GL_RGBA : GL_RGB;
-    GLCall( glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data) );
+    // RGBA because stbi_load is asked for 4 channels
+    initFromPixels(
+        *this,
+        InitFromPixelsParams{
+            .width = width,
+            .height = height,
+            .pixelData = data,
+            .dataFormat = DataFormat::RGBA,
+            .internalFormat = InternalFormat::RGBA8,
+            .config = config
+        }
+    );
     stbi_image_free(data);
-
-    logging::info("[Texture] Loaded '{}' with {} color channels", assetPath.string(), nrChannels);
+    logging::info("[Texture] Loaded '{}', file has {} channel(s)", assetPath.string(), nrChannels);
 }
 
-Texture::Texture(const std::filesystem::path& assetPath)
-    : Texture(assetPath, Texture::Config{})
+Texture::Texture(Texture::InitFromPixelsParams params)
+    : m_TextureID{ 0 }
 {
+    ensureContextOrAbort();
+
+    initFromPixels(*this, params);
 }
 
 Texture::Texture()
@@ -130,39 +131,105 @@ Texture::~Texture() {
 Texture Texture::makePlaceholder()
 {
     Texture texture;
-    Texture::initAsPlaceholder(texture);
+    initAsPlaceholder(texture);
     return texture;
 }
 
 void Texture::bind(unsigned int slot) const
 {
-    GLCall( glActiveTexture(GL_TEXTURE0 + slot) );
-    GLCall( glBindTexture(GL_TEXTURE_2D, m_TextureID) );
+    GLCall(glActiveTexture(GL_TEXTURE0 + slot));
+    GLCall(glBindTexture(GL_TEXTURE_2D, m_TextureID));
 }
 
 unsigned int Texture::textureID() const {
     return m_TextureID;
 }
 
-void Texture::initAsPlaceholder(Texture& texture)
+void Texture::initFromPixels(Texture& texture, InitFromPixelsParams params)
 {
     ensureContextOrAbort();
 
+    GlConfig realConfig{ params.config };
+    GLenum realFormat = toRealDataFormat(params.dataFormat);
+    GLenum realInternalFormat = toRealInternalFormat(params.internalFormat);
+    
+    GLint oldAlignment = 0;
+    GLCall(glGetIntegerv(GL_UNPACK_ALIGNMENT, &oldAlignment));
+    GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, 1));
+
+    GLCall(glGenTextures(1, &texture.m_TextureID));
+    GLCall(glActiveTexture(GL_TEXTURE0));
+    GLCall(glBindTexture(GL_TEXTURE_2D, texture.m_TextureID));
+    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, realConfig.wrapMode));
+    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, realConfig.wrapMode));
+    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, realConfig.filterMode));
+    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, realConfig.filterMode));
+    GLCall(glTexImage2D(GL_TEXTURE_2D, 0, realInternalFormat, params.width, params.height, 0,
+        realFormat, GL_UNSIGNED_BYTE, params.pixelData));
+    
+    GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, oldAlignment));
+}
+
+void Texture::initAsPlaceholder(Texture& texture)
+{
     // Generate a fallback texture on the fly.
-    unsigned char fallbackData[] = {
+    const unsigned char fallbackData[] = {
         255,   0, 255, 255,  64,   0,  64, 255,
          64,   0,  64, 255, 255,   0, 255, 255
     };
     const int fallbackWidth = 2, fallbackHeight = 2;
 
-    GLCall(glGenTextures(1, &texture.m_TextureID));
-    GLCall(glActiveTexture(GL_TEXTURE0));
-    GLCall(glBindTexture(GL_TEXTURE_2D, texture.m_TextureID));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST));
-    GLCall(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST));
-    GLCall(glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, fallbackWidth, fallbackHeight, 0, GL_RGBA, GL_UNSIGNED_BYTE, fallbackData));
+    TextureConfig fallbackConfig{
+        FilterMode::Nearest,
+        WrapMode::Repeat
+    };
+    initFromPixels(
+        texture,
+        InitFromPixelsParams{
+            .width = fallbackWidth,
+            .height = fallbackHeight,
+            .pixelData = fallbackData,
+            .dataFormat = DataFormat::RGBA,
+            .internalFormat = InternalFormat::RGBA8,
+            .config = fallbackConfig,
+        }
+    );
+}
+
+unsigned int Texture::toRealDataFormat(DataFormat format)
+{
+    switch (format) {
+        case DataFormat::RED:
+            return GL_RED;
+        case DataFormat::RG:
+            return GL_RG;
+        case DataFormat::RGB:
+            return GL_RGB;
+        case DataFormat::RGBA:
+            return GL_RGBA;
+    }
+
+    logging::error("[Texture] Unknown data format ({})", static_cast<int>(format));
+    assert(false && "Unknown data format");
+    return GL_RGBA;
+}
+
+unsigned int Texture::toRealInternalFormat(InternalFormat internalFormat)
+{
+    switch (internalFormat) {
+        case InternalFormat::R8:
+            return GL_R8;
+        case InternalFormat::RG8:
+            return GL_RG8;
+        case InternalFormat::RGB8:
+            return GL_RGB8;
+        case InternalFormat::RGBA8:
+            return GL_RGBA8;
+    }
+
+    logging::error("[Texture] Unknown internal format ({})", static_cast<int>(internalFormat));
+    assert(false && "Unknown internal format");
+    return GL_RGBA8;
 }
 
 

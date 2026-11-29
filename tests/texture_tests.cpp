@@ -43,13 +43,15 @@ TEST_CASE("Texture semantics", "[Texture]")
 {
     glgame2d::Window window = makeWindow();
 	glgame2d::Renderer renderer{};
-
+    
     SECTION("Texture should be move-only")
     {
         static_assert(std::is_nothrow_move_constructible_v<glgame2d::Texture>);
         static_assert(std::is_nothrow_move_assignable_v<glgame2d::Texture>);
         static_assert(!std::is_copy_constructible_v<glgame2d::Texture>);
         static_assert(!std::is_copy_assignable_v<glgame2d::Texture>);
+
+        static_assert(!std::is_convertible_v<std::filesystem::path, glgame2d::Texture>);
     }
 
     SECTION("Move constructor")
@@ -81,7 +83,7 @@ TEST_CASE("Texture semantics", "[Texture]")
         REQUIRE(a.textureID() == 0);
     }
 
-    SECTION("Texture resource should be freed it goes when out of scope")
+    SECTION("Texture resource should be freed when it goes out of scope")
     {
         unsigned int id = 0;
         {

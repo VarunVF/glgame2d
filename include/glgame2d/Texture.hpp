@@ -6,29 +6,46 @@
 namespace glgame2d {
 
 
+enum class FilterMode {
+    Linear,
+    Nearest,
+};
+
+enum class WrapMode {
+    Repeat,
+    MirroredRepeat,
+    ClampToEdge,
+};
+
+struct TextureConfig {
+    FilterMode filterMode = FilterMode::Linear;
+    WrapMode wrapMode = WrapMode::Repeat;
+};
+
+enum class DataFormat {
+    RED, RG, RGB, RGBA
+};
+
+enum class InternalFormat {
+    R8, RG8, RGB8, RGBA8
+};
+
 class Texture
 {
 public:
-    enum class FilterMode {
-        Linear,
-        Nearest,
-    };
-
-    enum class WrapMode {
-        Repeat,
-        MirroredRepeat,
-        ClampToEdge,
-    };
-
-    struct Config {
-        FilterMode filterMode = FilterMode::Linear;
-        WrapMode wrapMode = WrapMode::Repeat;
+    struct InitFromPixelsParams {
+        int width;
+        int height;
+        const void* pixelData;
+        DataFormat dataFormat;
+        InternalFormat internalFormat;
+        TextureConfig config;
     };
 
 public:
     // Create a new texture from a file and upload it to the GPU
-    Texture(const std::filesystem::path& assetPath, Config config);
-    explicit Texture(const std::filesystem::path& assetPath);
+    explicit Texture(const std::filesystem::path& assetPath, TextureConfig config = {});
+    explicit Texture(InitFromPixelsParams params);
     Texture();
     Texture(Texture&& other) noexcept;
     Texture& operator=(Texture&& other) noexcept;
@@ -43,7 +60,10 @@ public:
     unsigned int textureID() const;
 
 private:
+    static void initFromPixels(Texture& texture, InitFromPixelsParams params);
     static void initAsPlaceholder(Texture& texture);
+    static unsigned int toRealDataFormat(DataFormat format);
+    static unsigned int toRealInternalFormat(InternalFormat internalFormat);
 
 private:
     unsigned int m_TextureID;
