@@ -59,15 +59,17 @@ TEST_CASE("Font loads and renders without crashing", "[Font][FontRenderer]")
         REQUIRE(glIsTexture(font.textureID()) == GL_TRUE);
     }
 
-    SECTION("FontRenderer logs an error on missing Fonts")
+    SECTION("FontRenderer handles missing Fonts")
     {
+        // Require no crash and nothing should be drawn.
+        
         LogCapture capture;
         glgame2d::Font invalidFont{ "this/path/is/invalid", 64.0f };
 
         fontRenderer.drawBegin(window, camera);
         fontRenderer.drawText(invalidFont, "A", {}, color, 1.0f);
 
-        REQUIRE(capture.str().find("[FontRenderer] Cannot draw") != std::string::npos);
+        REQUIRE(countLitPixels(window) == 0);
     }
 }
 

@@ -19,7 +19,6 @@
 
 #include "glgame2d/GLCall.hpp"
 #include "glgame2d/Shader.hpp"
-#include "glgame2d/logging.hpp"
 
 
 namespace glgame2d {
@@ -62,11 +61,7 @@ void FontRenderer::drawText(const Font& font,
     const std::string& text, glm::vec3 position, glm::vec4 color, float size)
 {
     assert(m_InBatch && "drawBegin must be called before drawText");
-    
-    if (font.textureID() == 0) {
-        logging::error("[FontRenderer] Cannot draw invalid font (path '{}')", font.m_FontFilePath.string());
-        return;
-    }
+    assert(font.textureID() != 0);
 
     int order[6] = { 0, 1, 2, 0, 2, 3 };
     

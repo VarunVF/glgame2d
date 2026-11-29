@@ -19,6 +19,7 @@ class Font
 public:
     Font(const std::filesystem::path& fontFile, float fontSize);
     unsigned int textureID() const;
+    bool isLoaded() const;
 
 private:
     std::vector<uint8_t> setupFont(const std::filesystem::path& fontFile);

@@ -24,6 +24,7 @@ Font::Font(const std::filesystem::path& fontFilePath, float fontSize)
     std::vector<uint8_t> fontTextureData = setupFont(m_FontFilePath);
     if (fontTextureData.empty()) {
         logging::error("[Font] Failed to load font '{}'", m_FontFilePath.string());
+        m_FontTexture = Texture::makePlaceholder();
     }
     else {
         logging::info("[Font] Loaded font texture from '{}'", m_FontFilePath.string());
@@ -34,6 +35,11 @@ Font::Font(const std::filesystem::path& fontFilePath, float fontSize)
 unsigned int Font::textureID() const
 {
     return m_FontTexture.textureID();
+}
+
+bool Font::isLoaded() const
+{
+    return m_FontTexture.isLoaded();
 }
 
 std::vector<uint8_t> Font::setupFont(const std::filesystem::path& fontFile)
