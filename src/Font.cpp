@@ -14,7 +14,7 @@
 namespace glgame2d {
 
 
-Font::Font(const std::filesystem::path& fontFilePath, float fontSize)
+Font::Font(const std::filesystem::path& fontFilePath, float fontSize, TextureConfig config)
     : m_FontFilePath{ fontFilePath }, m_LineHeight{ 0.0f }, m_FontSize{ fontSize },
     m_PackedChars{}, m_AlignedQuads{},
     m_FontTexture{}
@@ -28,7 +28,7 @@ Font::Font(const std::filesystem::path& fontFilePath, float fontSize)
     }
     else {
         logging::info("[Font] Loaded font texture from '{}'", m_FontFilePath.string());
-        setupFontTexture(fontTextureData);
+        setupFontTexture(fontTextureData, config);
     }
 }
 
@@ -128,15 +128,11 @@ std::vector<uint8_t> Font::setupFont(const std::filesystem::path& fontFile)
     return fontAtlasTextureData;
 }
 
-void Font::setupFontTexture(const std::vector<uint8_t>& fontTextureData)
+void Font::setupFontTexture(const std::vector<uint8_t>& fontTextureData, TextureConfig config)
 {
     // If we got to this point, the data should be valid and non-empty
     assert(fontTextureData.size() == fontAtlasWidth * fontAtlasHeight);
 
-    TextureConfig fontTextureConfig{
-        FilterMode::Linear,
-        WrapMode::ClampToEdge,
-    };
     m_FontTexture = Texture{
         Texture::InitFromPixelsParams{
             .width = fontAtlasWidth,
@@ -144,11 +140,10 @@ void Font::setupFontTexture(const std::vector<uint8_t>& fontTextureData)
             .pixelData = fontTextureData.data(),
             .dataFormat = DataFormat::RED,
             .internalFormat = InternalFormat::R8,
-            .config = fontTextureConfig,
+            .config = config,
         }
     };
 }
-
 
 
 } // namespace glgame2d

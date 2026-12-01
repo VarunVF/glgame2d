@@ -17,13 +17,13 @@ class Font
     friend class FontRenderer;
 
 public:
-    Font(const std::filesystem::path& fontFile, float fontSize);
+    Font(const std::filesystem::path& fontFile, float fontSize, TextureConfig config = fontDefaultConfig);
     unsigned int textureID() const;
     bool isLoaded() const;
 
 private:
     std::vector<uint8_t> setupFont(const std::filesystem::path& fontFile);
-    void setupFontTexture(const std::vector<uint8_t>& fontTextureData);
+    void setupFontTexture(const std::vector<uint8_t>& fontTextureData, TextureConfig config);
 
 private:
     // Font Atlas settings:
@@ -32,6 +32,11 @@ private:
     static constexpr uint32_t fontAtlasWidth = 512;
     static constexpr uint32_t fontAtlasHeight = 512;
 
+    static constexpr TextureConfig fontDefaultConfig {
+        FilterMode::Linear,
+        WrapMode::ClampToEdge
+    };
+    
 private:
     // Font info
     std::filesystem::path m_FontFilePath;

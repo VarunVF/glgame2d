@@ -40,6 +40,28 @@ TEST_CASE("Font texture clamps to edge", "[Font]")
     REQUIRE(wrapT == GL_CLAMP_TO_EDGE);
 }
 
+TEST_CASE("Font texture uses the given config", "[Font]")
+{
+    glgame2d::Window window = makeWindow();
+    glgame2d::Camera camera{};
+
+    glgame2d::TextureConfig config{
+        glgame2d::FilterMode::Nearest,
+        glgame2d::WrapMode::ClampToEdge,
+    };
+    glgame2d::Font font{ "assets/consola.ttf", 64.0f, config };
+    REQUIRE(font.isLoaded());
+
+    GLint minFilter, magFilter;
+    GLCall( glBindTexture(GL_TEXTURE_2D, font.textureID()) );
+    GLCall( glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, &minFilter) );
+    GLCall( glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, &magFilter) );
+    GLCall( glBindTexture(GL_TEXTURE_2D, 0) );
+
+    REQUIRE(minFilter == GL_NEAREST);
+    REQUIRE(magFilter == GL_NEAREST);
+}
+
 TEST_CASE("Font failures log error and creates fallback texture", "[Font]")
 {
     glgame2d::Window window = makeWindow();
