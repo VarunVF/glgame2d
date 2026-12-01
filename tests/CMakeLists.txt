@@ -25,6 +25,7 @@ add_executable(glgame2d_tests
     "texture_tests.cpp"
     "texture_config_tests.cpp"
     "texture_format_tests.cpp"
+    "tilemap_tests.cpp"
 )
 
 target_link_libraries(glgame2d_tests PRIVATE

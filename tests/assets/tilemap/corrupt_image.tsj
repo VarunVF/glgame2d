@@ -1,0 +1,13 @@
+{
+  "name": "corrupt_image",
+  "image": "corrupt.png",
+  "imagewidth": 16,
+  "imageheight": 8,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "columns": 2,
+  "tilecount": 2,
+  "margin": 0,
+  "spacing": 0,
+  "type": "tileset"
+}

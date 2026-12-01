@@ -1,0 +1,13 @@
+{
+  "name": "props",
+  "image": "props.png",
+  "imagewidth": 8,
+  "imageheight": 8,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "columns": 1,
+  "tilecount": 1,
+  "margin": 0,
+  "spacing": 0,
+  "type": "tileset"
+}

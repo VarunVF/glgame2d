@@ -1,0 +1,39 @@
+{
+  "type": "map",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "width": 4,
+  "height": 2,
+  "tilewidth": 8,
+  "tileheight": 8,
+  "infinite": false,
+  "layers": [
+    {
+      "type": "tilelayer",
+      "name": "ground",
+      "width": 4,
+      "height": 2,
+      "data": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "objectgroup",
+      "name": "objects",
+      "objects": []
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "does_not_exist.tsj"
+    }
+  ]
+}
