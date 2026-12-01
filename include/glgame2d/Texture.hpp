@@ -62,6 +62,9 @@ public:
     // Was the texture was loaded correctly?
     bool isLoaded() const;
 
+    int width() const;
+    int height() const;
+
 private:
     static void initFromPixels(Texture& texture, InitFromPixelsParams params);
     static void initAsPlaceholder(Texture& texture);
@@ -70,6 +73,8 @@ private:
 
 private:
     unsigned int m_TextureID;
+    int m_Width;
+    int m_Height;
     bool m_isLoaded;
 };
 

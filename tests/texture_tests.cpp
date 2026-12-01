@@ -12,8 +12,8 @@
 
 TEST_CASE("Texture loading", "[Texture]")
 {
-	glgame2d::Window window = makeWindow();
-	glgame2d::Renderer renderer{};
+    glgame2d::Window window = makeWindow();
+    glgame2d::Renderer renderer{};
 
     SECTION("Placeholder texture works")
     {
@@ -45,7 +45,7 @@ TEST_CASE("Texture loading", "[Texture]")
 TEST_CASE("Texture isLoaded cases", "[Texture]")
 {
     glgame2d::Window window = makeWindow();
-	glgame2d::Renderer renderer{};
+    glgame2d::Renderer renderer{};
 
     SECTION("From raw pixels")
     {
@@ -80,7 +80,7 @@ TEST_CASE("Texture isLoaded cases", "[Texture]")
 TEST_CASE("Texture semantics", "[Texture]")
 {
     glgame2d::Window window = makeWindow();
-	glgame2d::Renderer renderer{};
+    glgame2d::Renderer renderer{};
     
     SECTION("Texture should be move-only")
     {
@@ -98,6 +98,8 @@ TEST_CASE("Texture semantics", "[Texture]")
         unsigned int movingID = a.textureID();
         REQUIRE(movingID != 0);
         REQUIRE(a.isLoaded());
+        REQUIRE(a.width() == 512);
+        REQUIRE(a.height() == 512);
 
         glgame2d::Texture b = std::move(a);
         REQUIRE(b.textureID() == movingID);
@@ -106,6 +108,11 @@ TEST_CASE("Texture semantics", "[Texture]")
 
         REQUIRE(!a.isLoaded());
         REQUIRE(b.isLoaded());
+
+        REQUIRE(a.width() == 0);
+        REQUIRE(a.height() == 0);
+        REQUIRE(b.width() == 512);
+        REQUIRE(b.height() == 512);
     }
 
     SECTION("Move assignment operator")
@@ -114,11 +121,15 @@ TEST_CASE("Texture semantics", "[Texture]")
         unsigned int movingID = a.textureID();
         REQUIRE(movingID != 0);
         REQUIRE(a.isLoaded());
+        REQUIRE(a.width() == 512);
+        REQUIRE(a.height() == 512);
 
         glgame2d::Texture b{ "assets/awesomeface.png" };
         unsigned int expiringID = b.textureID();
         REQUIRE(expiringID != 0);
         REQUIRE(b.isLoaded());
+        REQUIRE(b.width() == 512);
+        REQUIRE(b.height() == 512);
 
         b = std::move(a);
         REQUIRE(glIsTexture(expiringID) == GL_FALSE);
@@ -127,7 +138,12 @@ TEST_CASE("Texture semantics", "[Texture]")
         REQUIRE(a.textureID() == 0);
 
         REQUIRE(!a.isLoaded());
+        REQUIRE(a.width() == 0);
+        REQUIRE(a.height() == 0);
+        
         REQUIRE(b.isLoaded());
+        REQUIRE(b.width() == 512);
+        REQUIRE(b.height() == 512);
     }
 
     SECTION("Texture resource should be freed when it goes out of scope")
@@ -141,5 +157,32 @@ TEST_CASE("Texture semantics", "[Texture]")
         }
     
         REQUIRE(glIsTexture(id) == GL_FALSE);
+    }
+}
+
+TEST_CASE("Texture dimensions query", "[Texture]")
+{
+    glgame2d::Window window = makeWindow();
+    glgame2d::Renderer renderer{};
+    
+    SECTION("Square texture")
+    {
+        glgame2d::Texture square{ "assets/container.jpg" };
+        REQUIRE(square.width() == 512);
+        REQUIRE(square.height() == 512);
+    }
+    
+    SECTION("Non-square texture")
+    {
+        glgame2d::Texture rectangle{ "assets/rectangle.png" };
+        REQUIRE(rectangle.width() == 64);
+        REQUIRE(rectangle.height() == 32);
+    }
+
+    SECTION("Placeholder texture")
+    {
+        glgame2d::Texture rectangle = glgame2d::Texture::makePlaceholder();
+        REQUIRE(rectangle.width() == 2);
+        REQUIRE(rectangle.height() == 2);
     }
 }

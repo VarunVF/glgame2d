@@ -64,7 +64,7 @@ struct GlConfig {
 
 
 Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
-    : m_TextureID{ 0 }, m_isLoaded{ false }
+    : m_TextureID{ 0 }, m_Width{ 0 }, m_Height{ 0 }, m_isLoaded{ false }
 {
     ensureContextOrAbort();
 
@@ -96,7 +96,7 @@ Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
 }
 
 Texture::Texture(Texture::InitFromPixelsParams params)
-    : m_TextureID{ 0 }, m_isLoaded{ false }
+    : m_TextureID{ 0 }, m_Width{ 0 }, m_Height{ 0 }, m_isLoaded{ false }
 {
     ensureContextOrAbort();
 
@@ -105,7 +105,7 @@ Texture::Texture(Texture::InitFromPixelsParams params)
 }
 
 Texture::Texture()
-    : m_TextureID{ 0 }, m_isLoaded{ false }
+    : m_TextureID{ 0 }, m_Width{ 0 }, m_Height{ 0 }, m_isLoaded{ false }
 {
 }
 
@@ -113,19 +113,31 @@ Texture::Texture(Texture&& other) noexcept
 {
     m_TextureID = other.m_TextureID;
     m_isLoaded = other.m_isLoaded;
+    m_Width = other.m_Width;
+    m_Height = other.m_Height;
+
     other.m_TextureID = 0;
     other.m_isLoaded = false;
+    other.m_Width = 0;
+    other.m_Height = 0;
 }
 
 Texture& Texture::operator=(Texture&& other) noexcept
 {
     if (this != &other) {
         GLCall( glDeleteTextures(1, &m_TextureID) );
+
         m_TextureID = other.m_TextureID;
         m_isLoaded = other.m_isLoaded;
+        m_Width = other.m_Width;
+        m_Height = other.m_Height;
+
         other.m_TextureID = 0;
         other.m_isLoaded = false;
+        other.m_Width = 0;
+        other.m_Height = 0;
     }
+    
     return *this;
 }
 
@@ -158,6 +170,16 @@ bool Texture::isLoaded() const
     return m_isLoaded;
 }
 
+int Texture::width() const
+{
+    return m_Width;
+}
+
+int Texture::height() const
+{
+    return m_Height;
+}
+
 void Texture::initFromPixels(Texture& texture, InitFromPixelsParams params)
 {
     ensureContextOrAbort();
@@ -181,6 +203,9 @@ void Texture::initFromPixels(Texture& texture, InitFromPixelsParams params)
         realFormat, GL_UNSIGNED_BYTE, params.pixelData));
     
     GLCall(glPixelStorei(GL_UNPACK_ALIGNMENT, oldAlignment));
+
+    texture.m_Width = params.width;
+    texture.m_Height = params.height;
 }
 
 void Texture::initAsPlaceholder(Texture& texture)
