@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -106,4 +108,37 @@ inline std::vector<int> litBandTops(const glgame2d::Window& window)
         inBand = lit;
     }
     return tops;
+}
+
+// Bounding box of all lit pixels, in screen coordinates: x right, y down, (0, 0) = top-left pixel.
+// max is inclusive, so a single lit pixel has width() == height() == 1.
+struct LitBox
+{
+    int minX, minY, maxX, maxY;
+    int width() const  { return maxX - minX + 1; }
+    int height() const { return maxY - minY + 1; }
+    float centerX() const { return (minX + maxX + 1) / 2.0f; }
+    float centerY() const { return (minY + maxY + 1) / 2.0f; }
+};
+
+inline std::optional<LitBox> litBoundingBox(const glgame2d::Window& window)
+{
+    auto [width, height] = window.getFramebufferSize();
+    std::vector<uint8_t> pixels = readFramebuffer(window);
+
+    LitBox box{ width, height, -1, -1 };
+    for (int row = 0; row < height; row++) {
+        for (int x = 0; x < width; x++) {
+            size_t i = (static_cast<size_t>(row) * width + x) * 4;
+            if (pixels[i] > 128 || pixels[i+1] > 128 || pixels[i+2] > 128) {
+                int y = height - 1 - row;   // glReadPixels row 0 is the bottom
+                box.minX = std::min(box.minX, x);
+                box.maxX = std::max(box.maxX, x);
+                box.minY = std::min(box.minY, y);
+                box.maxY = std::max(box.maxY, y);
+            }
+        }
+    }
+    if (box.maxX < 0) return std::nullopt;   // nothing lit
+    return box;
 }

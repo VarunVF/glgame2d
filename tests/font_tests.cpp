@@ -13,7 +13,7 @@
 TEST_CASE("Valid font path loads", "[Font]")
 {
     glgame2d::Window window = makeWindow();
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
 
     glgame2d::Font font{ "assets/consola.ttf", 64.0f };
     REQUIRE(font.textureID() != 0);
@@ -23,7 +23,7 @@ TEST_CASE("Valid font path loads", "[Font]")
 TEST_CASE("Font texture clamps to edge", "[Font]")
 {
     glgame2d::Window window = makeWindow();
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
 
     LogCapture capture{};
     glgame2d::Font font{ "assets/consola.ttf", 64.0f };
@@ -43,7 +43,7 @@ TEST_CASE("Font texture clamps to edge", "[Font]")
 TEST_CASE("Font texture uses the given config", "[Font]")
 {
     glgame2d::Window window = makeWindow();
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
 
     glgame2d::TextureConfig config{
         glgame2d::FilterMode::Nearest,
@@ -65,7 +65,7 @@ TEST_CASE("Font texture uses the given config", "[Font]")
 TEST_CASE("Font failures log error and creates fallback texture", "[Font]")
 {
     glgame2d::Window window = makeWindow();
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
 
     SECTION("Nonexistent path")
     {

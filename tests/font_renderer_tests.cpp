@@ -19,7 +19,7 @@ TEST_CASE("Font loads and renders without crashing", "[Font][FontRenderer]")
 {
     glgame2d::Window window = makeWindow();
     glgame2d::Renderer renderer{};
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
     glgame2d::FontRenderer fontRenderer{};
     glm::vec4 color{ 1.0f, 1.0f, 1.0f, 1.0f };
     
@@ -77,7 +77,7 @@ TEST_CASE("Font handles OpenGL state correctly", "[Font][FontRenderer]")
 {
     glgame2d::Window window = makeWindow();
     glgame2d::Renderer renderer{};
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
     glgame2d::FontRenderer fontRenderer{};
     glm::vec4 color{ 1.0f, 1.0f, 1.0f, 1.0f };
 
@@ -117,7 +117,7 @@ TEST_CASE("Pixel-based image tests", "[Font][FontRenderer]")
 {
     glgame2d::Window window = makeWindow();
     glgame2d::Renderer renderer{};
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
     glgame2d::Font font{ "assets/consola.ttf", 64.0f };
     glm::vec4 color{ 1.0f, 1.0f, 1.0f, 1.0f };
 
@@ -170,7 +170,7 @@ TEST_CASE("Pixel-based image tests", "[Font][FontRenderer]")
 TEST_CASE("FontRenderer enables blending", "[Font][FontRenderer]")
 {
     glgame2d::Window window = makeWindow();
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
     glgame2d::FontRenderer fontRenderer{};
 
     glDisable(GL_BLEND);
@@ -191,8 +191,8 @@ TEST_CASE("HUD text ignores the world camera", "[Font][FontRenderer]")
 {
     glgame2d::Window window = makeWindow();
     glgame2d::Renderer renderer{};
-    glgame2d::Camera worldCamera{};
-    const glgame2d::Camera hudCamera{};
+    glgame2d::Camera worldCamera{ glm::vec2{ 640.0f, 480.0f } };
+    const glgame2d::Camera hudCamera{ glm::vec2{ 640.0f, 480.0f } };
     glgame2d::FontRenderer fontRenderer{};
     glgame2d::Font font{ "assets/consola.ttf", 64.0f };
 
@@ -242,7 +242,7 @@ TEST_CASE("Newline advances by the font's line height", "[Font][FontRenderer]")
 
     glgame2d::Window window = makeWindow();
     glgame2d::Renderer renderer{};
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
     glgame2d::FontRenderer fontRenderer{};
     glgame2d::Font font{ "assets/consola.ttf", 64.0f };
 

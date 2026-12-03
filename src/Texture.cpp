@@ -69,7 +69,6 @@ Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
     ensureContextOrAbort();
 
     int width, height, nrChannels;
-    stbi_set_flip_vertically_on_load(true);
     std::string assetPathStr = assetPath.string();
     unsigned char *data = stbi_load(assetPathStr.c_str(), &width, &height, &nrChannels, 4);
     if (!data) {

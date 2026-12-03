@@ -14,8 +14,8 @@ int main(void)
     
     glgame2d::Renderer renderer{};
 
-    glgame2d::Camera camera{};
-    glgame2d::Camera hudCamera{};
+    glgame2d::Camera camera{{640, 480}};
+    glgame2d::Camera hudCamera{{640, 480}};
     glgame2d::Input input{};
     
     glgame2d::FontRenderer fontRenderer{};
@@ -41,9 +41,19 @@ int main(void)
     float deltaTime = 0.0f;
     glgame2d::Clock clock{ 60.0f };
 
-    while (!window.shouldClose())
-    {
+    while (!window.shouldClose()) {
         constexpr float PLAYER_MOVE_SPEED = 300.0f;
+        constexpr float CAMERA_EASING = 30.0f;
+        constexpr float TEXT_SIZE = 0.5f;
+        constexpr glm::vec3 TEXT_POSITION{ 0.8f, -0.8f, 0.0f };
+        constexpr glm::vec4 TEXT_COLOR{ 1.0f, 1.0f, 1.0f, 0.5f };
+
+        auto [width, height] = window.getWindowSize();
+        if (width > 0 && height > 0) {
+            glm::vec2 viewportSize{ width, height };
+            camera.setViewport(viewportSize);
+            hudCamera.setViewport(viewportSize);
+        }
 
         glm::vec2 movement{};
         input.begin(window);
@@ -52,22 +62,23 @@ int main(void)
         if (input.isHeld(glgame2d::Keyboard::KEY_A))
             movement.x -= PLAYER_MOVE_SPEED;
         if (input.isHeld(glgame2d::Keyboard::KEY_W))
-            movement.y += PLAYER_MOVE_SPEED;
-        if (input.isHeld(glgame2d::Keyboard::KEY_S))
             movement.y -= PLAYER_MOVE_SPEED;
-
-        camera.moveEaseTowards(player.getSprite(), window);
+        if (input.isHeld(glgame2d::Keyboard::KEY_S))
+            movement.y += PLAYER_MOVE_SPEED;
 
         player.update(deltaTime, tilemap, movement);
+        glm::vec2 target = player.getSprite().position + player.getSprite().size / 2.0f;
+        glm::vec2 camPosition = camera.getPosition();
+        camera.setPosition(camPosition + ((target - camPosition) / CAMERA_EASING));
 
         renderer.clear({ 0.0f, 0.0f, 0.0f, 1.0f });
-        renderer.beginScene(camera);
-        tilemap.render(renderer, window);
-        renderer.drawSprite(window, player.getSprite());
+        renderer.beginScene(camera.getViewProjectionMatrix());
+        tilemap.render(renderer);
+        renderer.drawSprite(player.getSprite());
 
         fontRenderer.drawBegin(window, hudCamera);
         std::string fpsString = std::format("{:.1f} FPS", 1.0 / deltaTime);
-        fontRenderer.drawText(font, fpsString, { 0.8f, -0.8f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.5f }, 0.5f);
+        fontRenderer.drawText(font, fpsString, TEXT_POSITION, TEXT_COLOR, TEXT_SIZE);
         fontRenderer.renderFrame(font);
 
         window.swapBuffers();

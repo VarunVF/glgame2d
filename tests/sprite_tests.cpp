@@ -14,7 +14,21 @@ TEST_CASE("Intersecting Sprites must collide", "[Sprite]")
         glm::vec2{ 16.0f, 16.0f }
     };
 
-    REQUIRE( sprite1.collides(sprite2) );
+    REQUIRE(sprite1.collides(sprite2));
+}
+
+TEST_CASE("Intersecting Sprites with different dimensions must collide", "[Sprite]")
+{
+    glgame2d::Sprite sprite1 {
+        glm::vec2{  0.0f,  0.0f },
+        glm::vec2{ 32.0f, 32.0f }
+    };
+    glgame2d::Sprite sprite2 {
+        glm::vec2{  0.0f, 20.0f },
+        glm::vec2{ 32.0f,  4.0f }
+    };
+
+    REQUIRE(sprite1.collides(sprite2));
 }
 
 TEST_CASE("Non-intersecting Sprites must not collide", "[Sprite]")
@@ -28,5 +42,5 @@ TEST_CASE("Non-intersecting Sprites must not collide", "[Sprite]")
         glm::vec2{ 16.0f, 16.0f }
     };
 
-    REQUIRE_FALSE( sprite1.collides(sprite2) );
+    REQUIRE_FALSE(sprite1.collides(sprite2));
 }

@@ -15,7 +15,6 @@
 #include "glgame2d/Renderer.hpp"
 #include "glgame2d/Sprite.hpp"
 #include "glgame2d/Texture.hpp"
-#include "glgame2d/Window.hpp"
 
 #include <nlohmann/json.hpp>
 #include <glm/glm.hpp>
@@ -71,7 +70,7 @@ Tilemap::Tilemap(const std::filesystem::path& tilemapPath, TextureConfig config)
         logging::error("[Tilemap] Failed to load tilemap from '{}'", tilemapPath.string());
 }
 
-void Tilemap::render(const Renderer& renderer, const Window& window) const
+void Tilemap::render(const Renderer& renderer) const
 {
     for (size_t i = 0; i < m_MapInfo.layerCount; i++)
     {
@@ -82,9 +81,9 @@ void Tilemap::render(const Renderer& renderer, const Window& window) const
             glm::vec4 uvRect{ computeTileUV(tileset, object.tilegid) };
             glm::vec2 position{
                 object.x,
-                -(object.y - object.height)
+                object.y - object.height
             };
-            renderTileFromTileset(renderer, window, tileset, uvRect, position);
+            renderTileFromTileset(renderer, tileset, uvRect, position);
         }
 
         const auto& tileLayer = m_TileLayers[i];
@@ -96,11 +95,11 @@ void Tilemap::render(const Renderer& renderer, const Window& window) const
             const auto& tileset = getTilesetByGID(gid);
             glm::vec4 uvRect{ computeTileUV(tileset, gid) };
             glm::vec2 position{
-                dataIdx % m_MapInfo.width *  m_MapInfo.tileWidth,
-                dataIdx / m_MapInfo.width * -m_MapInfo.tileHeight
+                dataIdx % m_MapInfo.width * m_MapInfo.tileWidth,
+                dataIdx / m_MapInfo.width * m_MapInfo.tileHeight
             };
 
-            renderTileFromTileset(renderer, window, tileset, uvRect, position);
+            renderTileFromTileset(renderer, tileset, uvRect, position);
         }
     }
 }
@@ -294,8 +293,8 @@ void Tilemap::loadRects()
             if (gid == 0) continue;
             const Tileset& tileset = getTilesetByGID(gid);
             Position position {
-                i % m_MapInfo.width *  m_MapInfo.tileWidth,
-                i / m_MapInfo.width * -m_MapInfo.tileHeight
+                i % m_MapInfo.width * m_MapInfo.tileWidth,
+                i / m_MapInfo.width * m_MapInfo.tileHeight
             };
             Size size {
                 tileset.imagewidth  / tileset.columns,
@@ -338,15 +337,15 @@ glm::vec4 Tilemap::computeTileUV(const Tileset& tileset, TileGID gid)
     float vPerTile = 1.0f / tileset.rows;
     
     return glm::vec4{
-        uPerTile *  xIndex,
-        vPerTile * -yIndex,
-        uPerTile * (1 + xIndex),
-        vPerTile * (1 - yIndex)
+        uPerTile * xIndex,
+        vPerTile * yIndex,
+        uPerTile * (xIndex + 1),
+        vPerTile * (yIndex + 1)
     };
 }
 
 void Tilemap::renderTileFromTileset(
-    const Renderer& renderer, const Window& window, const Tileset& tileset,
+    const Renderer& renderer, const Tileset& tileset,
     const glm::vec4& uvRect, const glm::vec2& position) const
 {
     glm::vec2 size{
@@ -356,7 +355,7 @@ void Tilemap::renderTileFromTileset(
 
     Sprite sprite{ position, size, &tileset.texture };
     
-    renderer.drawSprite(window, sprite, uvRect);
+    renderer.drawSprite(sprite, uvRect);
 }
 
 

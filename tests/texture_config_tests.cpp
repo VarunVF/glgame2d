@@ -53,10 +53,8 @@ void requireSamplerState(const glgame2d::Texture& texture, GLint filter, GLint w
 TEST_CASE("Default config", "[Texture]")
 {
     // Check default filter and wrap modes
-    // The engine's draw path depends on repeat wrapping,
-    // so the default must stay on Repeat until that dependency is removed.
     REQUIRE(Config{}.filterMode == Filter::Linear);
-    REQUIRE(Config{}.wrapMode == Wrap::Repeat);
+    REQUIRE(Config{}.wrapMode == Wrap::ClampToEdge);
 }
 
 TEST_CASE("Texture config", "[Texture]")
@@ -64,10 +62,10 @@ TEST_CASE("Texture config", "[Texture]")
     glgame2d::Window window = makeWindow();
     glgame2d::Renderer renderer{};
 
-    SECTION("Texture without a config uses linear filtering and repeat")
+    SECTION("Texture without a config uses linear filtering and clamp to edge")
     {
         glgame2d::Texture texture{ "assets/container.jpg" };
-        requireSamplerState(texture, GL_LINEAR, GL_REPEAT);
+        requireSamplerState(texture, GL_LINEAR, GL_CLAMP_TO_EDGE);
     }
 
     SECTION("Linear filtering with clamp to edge")

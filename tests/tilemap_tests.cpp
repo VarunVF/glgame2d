@@ -35,9 +35,9 @@ bool contains(const std::string& text, const std::string& part)
 GLint lastDrawnTilesetFilter(const glgame2d::Tilemap& tilemap, const glgame2d::Window& window)
 {
     glgame2d::Renderer renderer{};
-    glgame2d::Camera camera{};
-    renderer.beginScene(camera);
-    tilemap.render(renderer, window);
+    glgame2d::Camera camera{ glm::vec2{ 640.0f, 480.0f } };
+    renderer.beginScene(camera.getViewProjectionMatrix());
+    tilemap.render(renderer);
 
     GLint textureID = 0;
     GLint filter = 0;
@@ -66,7 +66,8 @@ TEST_CASE("Valid tilemap loads", "[Tilemap]")
     REQUIRE(rects.size() == 5);
 
     // Second row, third column: the prop tile (GID 3) from the second tileset.
-    const auto it = rects.find(glgame2d::Tilemap::Position{ 16, -8 });
+    // Positions are y-down pixels
+    const auto it = rects.find(glgame2d::Tilemap::Position{ 16, 8 });
     REQUIRE(it != rects.end());
     REQUIRE(it->second.w == 8);
     REQUIRE(it->second.h == 8);

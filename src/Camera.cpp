@@ -1,60 +1,90 @@
 #include "glgame2d/Camera.hpp"
 
+#include <cassert>
+
+#include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/type_ptr.hpp>
 
 
 namespace glgame2d {
 
 
-Camera::Camera()
-    : m_ViewMatrix{ 1.0f }, m_Position{ 0.0f, 0.0f }, m_Scale{ 1.0f }
+Camera::Camera(glm::vec2 viewportSize)
+    : m_Viewport{ viewportSize }, m_Position{ 0.0f, 0.0f }, m_Zoom{ 1.0f }
 {
+    assert(m_Viewport.x != 0.0f);
+    assert(m_Viewport.y != 0.0f);
 }
 
-void Camera::move(float x, float y)
+void Camera::setViewport(glm::vec2 size)
 {
-    // negate x and y values to simulate camera movement
-    m_ViewMatrix = glm::translate(m_ViewMatrix, glm::vec3(-x, -y, 0.0f));
+    assert(size.x != 0.0f);
+    assert(size.y != 0.0f);
+
+    m_Viewport = size;
 }
 
-void Camera::setScale(float factor)
+void Camera::setPosition(glm::vec2 worldPos)
 {
-    m_Scale = factor;
+    m_Position = worldPos;
 }
 
-void Camera::moveEaseTowards(const Sprite& sprite, const Window& window, float easing)
+glm::vec2 Camera::getPosition() const
 {
-    auto [width, height] = window.getWindowSize();
-
-    // Avoid NaN
-    if (width == 0 || height == 0)  // window size is zero when minimized
-        return;
-
-    // Target the sprite to appear at the center of the screen
-    glm::vec2 targetCenter {
-        sprite.position.x - width  / 2.0f,
-        sprite.position.y + height / 2.0f,
-    };
-
-    // Convert to NDC range
-    targetCenter.x /= width  / 2.0f;
-    targetCenter.y /= height / 2.0f;
-
-    m_Position += (targetCenter - m_Position) / easing;
-    rebuildViewMatrix();
+    return m_Position;
 }
 
-void Camera::rebuildViewMatrix()
+void Camera::move(float dx, float dy)
 {
-    m_ViewMatrix = glm::mat4(1.0f);
-    m_ViewMatrix = glm::translate(m_ViewMatrix, glm::vec3(-m_Position, 0.0f));
-    m_ViewMatrix = glm::scale(m_ViewMatrix, glm::vec3(m_Scale, m_Scale, 0.0f));
+    m_Position.x += dx;
+    m_Position.y += dy;
 }
 
-const glm::mat4& Camera::getViewMatrix() const
+void Camera::setZoom(float zoom)
 {
-    return m_ViewMatrix;
+    m_Zoom = zoom;
+}
+
+float Camera::getZoom() const
+{
+    return m_Zoom;
+}
+
+glm::mat4 Camera::getViewMatrix() const
+{
+    // From world space to view space.
+    // Move the world, then scale.
+    glm::mat4 view(1.0f);
+    view = glm::scale(view, glm::vec3(m_Zoom, m_Zoom, 1.0f));
+    view = glm::translate(view, glm::vec3(-m_Position, 0.0f));
+    return view;
+}
+
+glm::mat4 Camera::getProjectionMatrix() const
+{
+    // From view space to clip space.
+    return glm::ortho(-m_Viewport.x/2, m_Viewport.x/2, m_Viewport.y/2, -m_Viewport.y/2);
+}
+
+glm::mat4 Camera::getViewProjectionMatrix() const
+{
+    return getProjectionMatrix() * getViewMatrix();
+}
+
+glm::vec2 Camera::worldToScreen(glm::vec2 world) const
+{
+    glm::vec4 clip = getViewProjectionMatrix() * glm::vec4(world, 0.0f, 1.0f);
+    glm::vec2 ndc = glm::vec2(clip) / clip.w;
+    return glm::vec2(ndc.x + 1.0f, 1.0f - ndc.y) / 2.0f * m_Viewport;
+}
+
+glm::vec2 Camera::screenToWorld(glm::vec2 screen) const
+{
+    glm::vec2 scaled = screen / m_Viewport * 2.0f;
+    glm::vec2 ndc(scaled.x - 1.0f, 1.0f - scaled.y);
+    glm::mat4 clipToWorld = glm::inverse(getViewProjectionMatrix());
+    glm::vec4 world = clipToWorld * glm::vec4(ndc, 0.0f, 1.0f);
+    return glm::vec2(world) / world.w;
 }
 
 

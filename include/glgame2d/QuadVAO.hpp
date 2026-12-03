@@ -14,12 +14,12 @@ public:
     int indicesCount;
 
 private:
-    // Vertex positions in NDC range [-1.0, 1.0]
+    // Vertex positions, y grows downwards
 	float vertices[8] = {
-		 0.0f, -1.0f,	// bottom left	
-		 0.0f,  0.0f,	// top left
-		 1.0f,  0.0f,	// top right
-		 1.0f, -1.0f,	// bottom right
+		0.0f, 1.0f,	// bottom left
+		0.0f, 0.0f,	// top left
+		1.0f, 0.0f,	// top right
+		1.0f, 1.0f,	// bottom right
 	};
 
 	unsigned int indices[6] = {

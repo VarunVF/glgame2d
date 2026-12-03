@@ -19,7 +19,7 @@ enum class WrapMode {
 
 struct TextureConfig {
     FilterMode filterMode = FilterMode::Linear;
-    WrapMode wrapMode = WrapMode::Repeat;
+    WrapMode wrapMode = WrapMode::ClampToEdge;
 };
 
 enum class DataFormat {

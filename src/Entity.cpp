@@ -31,7 +31,7 @@ void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& in
     std::array<bool, 4> collisions = { false, false, false, false };
 
     // Euler Integration
-    m_Velocity.y = std::fmax(m_TerminalVelocity, m_Velocity.y + m_Acceleration.y * deltaTime);
+    m_Velocity.y = std::fmin(m_TerminalVelocity, m_Velocity.y + m_Acceleration.y * deltaTime);
 
     const glm::vec2 frameMovement = (inputVelocity + m_Velocity) * deltaTime;
 
@@ -73,12 +73,12 @@ void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& in
         if (entityRect.collides(rect))
         {
             if (frameMovement.y > 0) {
-                entityRect.y = rect.y - rect.h;
-                collisions[TOP] = true;
+                entityRect.y = rect.y - entityRect.h;
+                collisions[BOTTOM] = true;
             }
             else if (frameMovement.y < 0) {
-                entityRect.y = rect.y + entityRect.h;
-                collisions[BOTTOM] = true;
+                entityRect.y = rect.y + rect.h;
+                collisions[TOP] = true;
             }
             m_Displacement.y = entityRect.y;
         }

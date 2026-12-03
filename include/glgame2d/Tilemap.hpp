@@ -104,7 +104,7 @@ public:
      * 
      * @param renderer Renderer to use for rendering
      */
-    void render(const Renderer& renderer, const Window& window) const;
+    void render(const Renderer& renderer) const;
 
     /**
      * @brief Find all the tile positions around a rectangle, based on the tilemap's size.
@@ -152,7 +152,7 @@ private:
     const Tileset& getTilesetByGID(TileGID gid) const;
     static glm::vec4 computeTileUV(const Tileset& tileset, TileGID gid);
     void renderTileFromTileset(
-        const Renderer& renderer, const Window& window, const Tileset& tileset,
+        const Renderer& renderer, const Tileset& tileset,
         const glm::vec4& uvRect, const glm::vec2& position) const;
 
 private:

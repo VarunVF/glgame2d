@@ -9,7 +9,7 @@ int main()
 {
     glgame2d::Window window{ 800, 600, "Font rendering example" };
     glgame2d::Renderer renderer{};
-    glgame2d::Camera camera{};
+    glgame2d::Camera camera{{800, 600}};
     glgame2d::FontRenderer fontRenderer{};
     glgame2d::Font arial{ "assets/arial.ttf", 64.0f };
     glgame2d::Font consola{ "assets/consola.ttf", 64.0f };
@@ -19,7 +19,7 @@ int main()
     while (!window.shouldClose())
     {
         renderer.clear({ 0.2f, 0.2f, 0.2f, 1.0f });
-        renderer.beginScene(camera);
+        renderer.beginScene(camera.getViewProjectionMatrix());
 
         fontRenderer.drawBegin(window, camera);
         fontRenderer.drawText(arial, "Font rendering example", { -0.8f, 0.4f, 0.0f }, { 0.9f, 0.2f, 0.3f, 1.0f }, 1.0f);
