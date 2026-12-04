@@ -18,8 +18,11 @@ struct Sprite
     Rect toRect() const;
     bool collides(const Sprite& other) const;
     
+    // The top-left corner of the sprite
     glm::vec2 position;
     glm::vec2 size;
+
+    // Not owned. Must outlive the sprite, and must be non-null to draw.
     const Texture* texture;
 };
 

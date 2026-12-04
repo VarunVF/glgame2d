@@ -42,13 +42,15 @@ void Camera::move(float dx, float dy)
 
 void Camera::setZoom(float zoom)
 {
+    assert(zoom > 0.0f);
+    
     m_Zoom = zoom;
 }
 
 float Camera::getZoom() const
 {
     return m_Zoom;
-}
+}    
 
 glm::mat4 Camera::getViewMatrix() const
 {

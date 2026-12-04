@@ -1,5 +1,19 @@
 # glgame2d
 
+## Conventions
+
+The sign convention generally used is to take rightwards and downwards as positive, which matches standard 2D computer graphics conventions.
+- World units are pixels. +x is right, +y is down.
+- The position of a Sprite is taken from its top-left corner, and its size extends right and down from that point. The same convention is used for Rect.
+- The position of a camera is the world point that is to be placed at the screen's centre.
+- For camera zooming, a zoom factor more than 1.0 zooms in (everything gets larger), while a zoom factor less than 1.0 zooms out.
+- Screen coordinates (such as in `worldToScreen`, the mouse) are window pixels. (0, 0) is at the top-left, and y grows downwards.
+- Screen coordinates extend to the window size, not the framebuffer size.
+- A `uvRect` is (u0, v0, u1, v1), where (u0, v0) is the top-left and (u1, v1) is the bottom-right of the texture. v = 0 is the image's top row (images aren't flipped on load).
+- Physics: gravity is also positive downwards. So an upwards jump for example should use a negative y velocity.
+- Tilemap loading: Tiled maps are used as is, since Tiled also uses y-down convention.
+- Tilemap collision layers: every tile in a tile layer is solid. Tile objects in an object layer are drawn but not solid.
+
 ## Installation
 
 This project uses the CMake build system.

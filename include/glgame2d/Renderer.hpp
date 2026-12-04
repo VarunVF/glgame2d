@@ -34,7 +34,25 @@ public:
     };
     void setPolygonMode(PolygonMode mode);
 
+    /**
+     * @brief Begin the renderer scene
+     * 
+     * This method should be called before making any calls to `drawSprite` during each frame.
+     * 
+     * @param viewProjection The view-projection matrix (usually taken from a Camera).
+     */
     void beginScene(const glm::mat4& viewProjection) const;
+
+    /**
+     * @brief Draw a sprite to the screen
+     * 
+     * This method should be called only after `beginScene` has been called during each frame.
+     * 
+     * @param sprite Sprite to be drawn
+     * @param uvRect The texture coordinates to use for drawing. It is in the
+     * form (u0, v0, u1, v1), where (u0, v0) is the top-left and (u1, v1) is
+     * the bottom-right of the texture. v = 0 is the top row of the image.
+     */
     void drawSprite(const Sprite& sprite, const glm::vec4& uvRect = fullRect) const;
 
 private:

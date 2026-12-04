@@ -47,7 +47,6 @@ public:
     /**
      * @brief Get the time elapsed since a TimePoint in microseconds.
      * 
-     * @param timePoint 
      * @return std::chrono::microseconds 
      */
     static std::chrono::microseconds timeSince(const TimePoint& timePoint);

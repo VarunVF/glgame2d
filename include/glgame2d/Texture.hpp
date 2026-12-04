@@ -45,6 +45,7 @@ public:
 public:
     // Create a new texture from a file and upload it to the GPU
     explicit Texture(const std::filesystem::path& assetPath, TextureConfig config = {});
+    // Create a new texture directly from pixel data and upload it to the GPU
     explicit Texture(InitFromPixelsParams params);
     Texture();
     Texture(Texture&& other) noexcept;

@@ -68,6 +68,7 @@ Texture::Texture(const std::filesystem::path& assetPath, TextureConfig config)
 {
     ensureContextOrAbort();
 
+    // Always request 4 channels: the upload below assumes RGBA. Change both together.
     int width, height, nrChannels;
     std::string assetPathStr = assetPath.string();
     unsigned char *data = stbi_load(assetPathStr.c_str(), &width, &height, &nrChannels, 4);
