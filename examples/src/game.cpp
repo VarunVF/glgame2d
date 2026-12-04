@@ -1,21 +1,37 @@
+#include <cmath>
 #include <format>
 #include <string>
 
-#include <glgame2d/glgame2d.hpp>
 #include <glm/glm.hpp>
 
+#include <glgame2d/glgame2d.hpp>
+#include <glgame2d/logging.hpp>
 
-int main(void)
+
+constexpr int windowWidth = 640, windowHeight = 480;
+constexpr float playerMoveSpeed = 300.0f;
+constexpr float cameraRate = 2.0f;
+constexpr float textSize = 0.5f;
+constexpr glm::vec3 textPosition{ 0.8f, -0.8f, 0.0f };
+constexpr glm::vec4 textColor{ 1.0f, 1.0f, 1.0f, 0.5f };
+
+
+float easeFactor(float deltaTime, float scale)
+{
+    return 1 - std::exp(-scale * deltaTime);
+}
+
+int main()
 {
     // A Window is required before creating other objects (such as Renderer, Texture)
-    glgame2d::Window window{ 640, 480, "glgame2d", glgame2d::Window::WINDOWED };
+    glgame2d::Window window{ windowWidth, windowHeight, "glgame2d", glgame2d::Window::WINDOWED };
     window.setIcon("assets/container.jpg");
     window.enableVSync();
     
     glgame2d::Renderer renderer{};
 
-    glgame2d::Camera camera{{640, 480}};
-    glgame2d::Camera hudCamera{{640, 480}};
+    glgame2d::Camera camera{{windowWidth, windowHeight}};
+    glgame2d::Camera hudCamera{{windowWidth, windowHeight}};
     glgame2d::Input input{};
     
     glgame2d::FontRenderer fontRenderer{};
@@ -35,6 +51,8 @@ int main(void)
     //mixer.play(music);
 
     glgame2d::Tilemap tilemap{ "assets/map/map.tmj" };
+    if (!tilemap.isLoaded())
+        glgame2d::logging::error("[game] Tilemap failed to load, check assets path");
     
     // The clock should start ticking right before the mainloop,
     // so that deltaTime excludes the initial loading.
@@ -42,12 +60,6 @@ int main(void)
     glgame2d::Clock clock{ 60.0f };
 
     while (!window.shouldClose()) {
-        constexpr float PLAYER_MOVE_SPEED = 300.0f;
-        constexpr float CAMERA_EASING = 30.0f;
-        constexpr float TEXT_SIZE = 0.5f;
-        constexpr glm::vec3 TEXT_POSITION{ 0.8f, -0.8f, 0.0f };
-        constexpr glm::vec4 TEXT_COLOR{ 1.0f, 1.0f, 1.0f, 0.5f };
-
         auto [width, height] = window.getWindowSize();
         if (width > 0 && height > 0) {
             glm::vec2 viewportSize{ width, height };
@@ -58,18 +70,19 @@ int main(void)
         glm::vec2 movement{};
         input.begin(window);
         if (input.isHeld(glgame2d::Keyboard::KEY_D))
-            movement.x += PLAYER_MOVE_SPEED;
+            movement.x += playerMoveSpeed;
         if (input.isHeld(glgame2d::Keyboard::KEY_A))
-            movement.x -= PLAYER_MOVE_SPEED;
+            movement.x -= playerMoveSpeed;
         if (input.isHeld(glgame2d::Keyboard::KEY_W))
-            movement.y -= PLAYER_MOVE_SPEED;
+            movement.y -= playerMoveSpeed;
         if (input.isHeld(glgame2d::Keyboard::KEY_S))
-            movement.y += PLAYER_MOVE_SPEED;
+            movement.y += playerMoveSpeed;
 
         player.update(deltaTime, tilemap, movement);
+        
         glm::vec2 target = player.getSprite().position + player.getSprite().size / 2.0f;
-        glm::vec2 camPosition = camera.getPosition();
-        camera.setPosition(camPosition + ((target - camPosition) / CAMERA_EASING));
+        glm::vec2 cameraMovement = (target - camera.getPosition()) * easeFactor(deltaTime, cameraRate);
+        camera.move(cameraMovement.x, cameraMovement.y);
 
         renderer.clear({ 0.0f, 0.0f, 0.0f, 1.0f });
         renderer.beginScene(camera.getViewProjectionMatrix());
@@ -78,7 +91,7 @@ int main(void)
 
         fontRenderer.drawBegin(window, hudCamera);
         std::string fpsString = std::format("{:.1f} FPS", 1.0 / deltaTime);
-        fontRenderer.drawText(font, fpsString, TEXT_POSITION, TEXT_COLOR, TEXT_SIZE);
+        fontRenderer.drawText(font, fpsString, textPosition, textColor, textSize);
         fontRenderer.renderFrame(font);
 
         window.swapBuffers();
