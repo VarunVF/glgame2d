@@ -3,14 +3,12 @@
 
 #include <cstddef>
 
-#include <glgame2d/OpenGL.hpp>
-#include <GLFW/glfw3.h>
-
 #include "common.hpp"
 #include <glgame2d/Camera.hpp>
 #include <glgame2d/Font.hpp>
 #include <glgame2d/FontRenderer.hpp>
 #include <glgame2d/GLCall.hpp>
+#include <glgame2d/OpenGL.hpp>
 #include <glgame2d/Renderer.hpp>
 #include <glgame2d/Window.hpp>
 
@@ -231,13 +229,12 @@ TEST_CASE("HUD text ignores the world camera", "[Font][FontRenderer]")
 
 TEST_CASE("Newline advances by the font's line height", "[Font][FontRenderer]")
 {
-    // What should be true: a newline moves down by (ascent - descent + lineGap) * scale,
+    // A newline moves down by (ascent - descent + lineGap) * scale,
     // with scale = stbtt_ScaleForPixelHeight(fontSize) = fontSize / (ascent - descent).
-    // consola.ttf hhea: ascent 1521, descent -527, lineGap 350 (read from the file).
-    //   (1521 + 527 + 350) * 64 / (1521 + 527) = 74.94 px at fontSize 64.
-    // The old code advanced by fontSize (64 px); the two differ only by the lineGap term.
-    // Note: a font with lineGap 0 would make both equal, so this test needs consola (or
-    // another font with a large lineGap) to be able to go red.
+    // consola.ttf hhea: ascent 1521, descent -527, lineGap 350, so at fontSize 64:
+    //   (1521 + 527 + 350) * 64 / (1521 + 527) = 74.94 px.
+    // The font needs a non-zero lineGap: with lineGap 0 the line height equals fontSize,
+    // and advancing by fontSize instead would also pass.
     constexpr float expectedAdvancePx = 2398.0f * 64.0f / 2048.0f;
 
     glgame2d::Window window = makeWindow();

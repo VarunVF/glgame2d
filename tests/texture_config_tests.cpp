@@ -1,8 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include <glgame2d/OpenGL.hpp>
-
 #include "common.hpp"
+#include <glgame2d/OpenGL.hpp>
 #include <glgame2d/Renderer.hpp>
 #include <glgame2d/Texture.hpp>
 #include <glgame2d/Window.hpp>

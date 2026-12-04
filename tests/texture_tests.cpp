@@ -2,9 +2,8 @@
 
 #include <type_traits>
 
-#include <glgame2d/OpenGL.hpp>
-
 #include "common.hpp"
+#include <glgame2d/OpenGL.hpp>
 #include <glgame2d/Renderer.hpp>
 #include <glgame2d/Texture.hpp>
 #include <glgame2d/Window.hpp>

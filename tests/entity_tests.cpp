@@ -10,8 +10,6 @@
 #include <glgame2d/Window.hpp>
 
 
-// World is y-down: +y is down the screen.
-//
 // assets/tilemap/valid.tmj is a 4x2 map of 8x8 tiles:
 //     row 0 (y 0..8):   1 2 0 0
 //     row 1 (y 8..16):  1 1 3 0

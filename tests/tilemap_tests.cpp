@@ -2,16 +2,14 @@
 
 #include <string>
 
-#include <glgame2d/OpenGL.hpp>
-
+#include "common.hpp"
 #include <glgame2d/Camera.hpp>
 #include <glgame2d/GLCall.hpp>
+#include <glgame2d/OpenGL.hpp>
 #include <glgame2d/Renderer.hpp>
 #include <glgame2d/Texture.hpp>
 #include <glgame2d/Tilemap.hpp>
 #include <glgame2d/Window.hpp>
-
-#include "common.hpp"
 
 
 // Fixtures in assets/tilemap: a 4x2 map of 8x8 tiles using two tilesets,
@@ -66,7 +64,7 @@ TEST_CASE("Valid tilemap loads", "[Tilemap]")
     REQUIRE(rects.size() == 5);
 
     // Second row, third column: the prop tile (GID 3) from the second tileset.
-    // Positions are y-down pixels
+    // Positions are y-down pixels: column 2 * 8 = 16, row 1 * 8 = 8.
     const auto it = rects.find(glgame2d::Tilemap::Position{ 16, 8 });
     REQUIRE(it != rects.end());
     REQUIRE(it->second.w == 8);

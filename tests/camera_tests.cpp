@@ -14,27 +14,6 @@
 #include <glgame2d/Window.hpp>
 
 
-// Camera conventions (engine tracker, "Camera", decided 2 Dec):
-//  - World units are pixels. +x is right, +y is DOWN.
-//  - The camera's position is the world point shown at the centre of the screen.
-//  - Zoom k draws everything k times bigger, pivoting on the camera's position.
-//  - Screen coordinates (worldToScreen / screenToWorld) are window pixels with
-//    (0, 0) at the top-left, y down: the same as GLFW cursor positions.
-//
-// API these tests expect:
-//    Camera();                               // position (0, 0), zoom 1
-//    explicit Camera(glm::vec2 viewportSize);
-//    void setViewport(glm::vec2 size);
-//    void setPosition(glm::vec2 worldPos);   glm::vec2 getPosition() const;
-//    void move(float dx, float dy);          // position += (dx, dy)
-//    void setZoom(float zoom);               float getZoom() const;
-//    glm::mat4 getViewMatrix() const;        // S(zoom) * T(-position)
-//    glm::mat4 getProjectionMatrix() const;  // centred ortho, y down
-//    glm::mat4 getViewProjectionMatrix() const;
-//    glm::vec2 worldToScreen(glm::vec2 world) const;
-//    glm::vec2 screenToWorld(glm::vec2 screen) const;
-
-
 namespace {
 
 
@@ -91,7 +70,6 @@ TEST_CASE("Camera state", "[Camera]")
 
     SECTION("setZoom takes effect immediately")
     {
-        // Old bug: setScale only stored the value; the view changed on the next ease.
         camera.setZoom(0.5f);
         REQUIRE(camera.getViewMatrix() != glm::mat4(1.0f));
         REQUIRE(camera.getZoom() == 0.5f);
@@ -99,7 +77,6 @@ TEST_CASE("Camera state", "[Camera]")
 
     SECTION("Nothing overrides the position: zoom and moves after setPosition keep it")
     {
-        // Old bug: move() edited the view matrix and the next rebuild threw it away.
         camera.setPosition({ 300.0f, 200.0f });
         camera.setZoom(2.0f);
         requireNear(camera.getPosition(), { 300.0f, 200.0f });
@@ -121,8 +98,6 @@ TEST_CASE("Camera state", "[Camera]")
 
 TEST_CASE("Camera centres its position at every zoom", "[Camera]")
 {
-    // This is the zoom bug from the new game (tracker C1):
-    // at zoom != 1, the target drifted off-centre by (zoom - 1) * its distance from the world origin.
     glgame2d::Camera camera{ viewport };
     const glm::vec2 player{ 1234.0f, -567.0f };   // far from the origin on purpose
     camera.setPosition(player);
@@ -174,7 +149,7 @@ TEST_CASE("Camera projection: pixels, y down", "[Camera]")
 }
 
 
-TEST_CASE("Camera screen <-> world conversion", "[Camera]")
+TEST_CASE("Camera screen / world conversion", "[Camera]")
 {
     glgame2d::Camera camera{ viewport };
     camera.setPosition({ -321.0f, 987.0f });
@@ -239,8 +214,7 @@ TEST_CASE("HUD camera: world pixels are screen pixels", "[Camera]")
 }
 
 
-// Readback: checks the whole draw path (camera + renderer + model matrix), not just the camera maths.
-// Adjust the two renderer calls if your new Renderer API differs; what's asserted is the point.
+// Readback: checks the whole draw path (camera, renderer, model matrix)
 TEST_CASE("Sprite under the camera is drawn centred and scaled by the zoom", "[Camera][Renderer]")
 {
     glgame2d::Window window = makeWindow(640, 480);

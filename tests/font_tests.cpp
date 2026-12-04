@@ -1,13 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include <glgame2d/OpenGL.hpp>
-
+#include "common.hpp"
 #include <glgame2d/Camera.hpp>
 #include <glgame2d/Font.hpp>
 #include <glgame2d/GLCall.hpp>
+#include <glgame2d/OpenGL.hpp>
 #include <glgame2d/Window.hpp>
-
-#include "common.hpp"
 
 
 TEST_CASE("Valid font path loads", "[Font]")
