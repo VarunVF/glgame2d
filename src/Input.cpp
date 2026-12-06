@@ -45,7 +45,7 @@ bool Input::isHeld(MouseButton key) const
     return m_Mouse.isButtonHeld(key);
 }
 
-Input::MousePosition Input::getMousePosition(const Window& window) const
+MousePosition Input::getMousePosition(const Window& window) const
 {
     return m_Mouse.getPosition(window);
 }

@@ -49,15 +49,15 @@ void Renderer::setPolygonMode(PolygonMode mode)
 #else
     switch (mode)
     {
-        case PolygonMode::FILL:
+        case PolygonMode::Fill:
             GLCall( glPolygonMode(GL_FRONT_AND_BACK, GL_FILL) );
             break;
             
-        case PolygonMode::LINE:
+        case PolygonMode::Line:
             GLCall( glPolygonMode(GL_FRONT_AND_BACK, GL_LINE) );
             break;
 
-        case PolygonMode::POINT:
+        case PolygonMode::Point:
             GLCall( glPolygonMode(GL_FRONT_AND_BACK, GL_POINT) );
             break;
     }

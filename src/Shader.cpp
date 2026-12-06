@@ -49,13 +49,13 @@ Shader::Shader(const char* vertexShaderSourceIn, const char* fragmentShaderSourc
     GLCall(vertexShader = glCreateShader(GL_VERTEX_SHADER));
     GLCall(glShaderSource(vertexShader, 1, &vertexShaderSource, nullptr));
     GLCall(glCompileShader(vertexShader));
-    bool hasVertexShaderCompiled = validateShaderSource(ShaderType::VERTEX, vertexShader);
+    bool hasVertexShaderCompiled = validateShaderSource(ShaderType::Vertex, vertexShader);
 
     unsigned int fragmentShader;
     GLCall(fragmentShader = glCreateShader(GL_FRAGMENT_SHADER));
     GLCall(glShaderSource(fragmentShader, 1, &fragmentShaderSource, nullptr));
     GLCall(glCompileShader(fragmentShader));
-    bool hasFragmentShaderCompiled = validateShaderSource(ShaderType::FRAGMENT, fragmentShader);
+    bool hasFragmentShaderCompiled = validateShaderSource(ShaderType::Fragment, fragmentShader);
 
     if (!hasVertexShaderCompiled || !hasFragmentShaderCompiled) {
         return;
@@ -101,7 +101,7 @@ bool Shader::validateShaderSource(ShaderType type, unsigned int shaderID)
     // Error detection
     int result;
     GLCall( glGetShaderiv(shaderID, GL_COMPILE_STATUS, &result) );
-    const char* typeStr = (type == ShaderType::VERTEX ? "vertex" : "fragment");
+    const char* typeStr = (type == ShaderType::Vertex ? "vertex" : "fragment");
 
     if (result == GL_FALSE)
     {

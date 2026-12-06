@@ -1,4 +1,5 @@
 #include "glgame2d/Mouse.hpp"
+#include <cstddef>
 
 
 namespace glgame2d {
@@ -14,28 +15,31 @@ void Mouse::begin(const Window& window)
     m_OldButtons = m_NewButtons;
     m_NewButtons = 0;
 
-    for (int i = 0; i < ButtonLast + 1; i++)
+    for (int i = 0; i < static_cast<int>(MouseButton::Last) + 1; i++)
         m_NewButtons[i] = glfwGetMouseButton(window.getGLFWWindow(), i) == GLFW_PRESS;
 }
 
-bool Mouse::isButtonJustPressed(Button button) const
+bool Mouse::isButtonJustPressed(MouseButton button) const
 {
-    return !m_OldButtons[button] && m_NewButtons[button];
+    std::size_t index = static_cast<std::size_t>(button);
+    return !m_OldButtons[index] && m_NewButtons[index];
 }
 
-bool Mouse::isButtonJustReleased(Button button) const
+bool Mouse::isButtonJustReleased(MouseButton button) const
 {
-    return m_OldButtons[button] && !m_NewButtons[button];
+    std::size_t index = static_cast<std::size_t>(button);
+    return m_OldButtons[index] && !m_NewButtons[index];
 }
 
-bool Mouse::isButtonHeld(Button button) const
+bool Mouse::isButtonHeld(MouseButton button) const
 {
-    return m_NewButtons[button];
+    std::size_t index = static_cast<std::size_t>(button);
+    return m_NewButtons[index];
 }
 
-Mouse::Position Mouse::getPosition(const Window& window) const
+MousePosition Mouse::getPosition(const Window& window) const
 {
-    Position position{};
+    MousePosition position{};
     glfwGetCursorPos(window.getGLFWWindow(), &position.xpos, &position.ypos);
     return position;
 }

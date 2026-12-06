@@ -27,10 +27,10 @@ public:
     void clear() const;
     void clear(const Color& color) const;
 
-    enum PolygonMode {
-        POINT,
-        LINE,
-        FILL
+    enum class PolygonMode {
+        Point,
+        Line,
+        Fill
     };
     void setPolygonMode(PolygonMode mode);
 

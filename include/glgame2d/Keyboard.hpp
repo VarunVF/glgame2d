@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bitset>
+#include <cstddef>
 
 #include <GLFW/glfw3.h>
 
@@ -10,137 +11,136 @@
 namespace glgame2d {
 
 
+enum class Key {
+    // Printable keys
+    Space          = GLFW_KEY_SPACE,
+    Apostrophe     = GLFW_KEY_APOSTROPHE,   /* ' */
+    Comma          = GLFW_KEY_COMMA,        /* , */
+    Minus          = GLFW_KEY_MINUS,        /* - */
+    Period         = GLFW_KEY_PERIOD,       /* . */
+    Slash          = GLFW_KEY_SLASH,        /* / */
+    K0             = GLFW_KEY_0,
+    K1             = GLFW_KEY_1,
+    K2             = GLFW_KEY_2,
+    K3             = GLFW_KEY_3,
+    K4             = GLFW_KEY_4,
+    K5             = GLFW_KEY_5,
+    K6             = GLFW_KEY_6,
+    K7             = GLFW_KEY_7,
+    K8             = GLFW_KEY_8,
+    K9             = GLFW_KEY_9,
+    Semicolon      = GLFW_KEY_SEMICOLON,    /* ; */
+    Equal          = GLFW_KEY_EQUAL,        /* = */
+    A              = GLFW_KEY_A,
+    B              = GLFW_KEY_B,
+    C              = GLFW_KEY_C,
+    D              = GLFW_KEY_D,
+    E              = GLFW_KEY_E,
+    F              = GLFW_KEY_F,
+    G              = GLFW_KEY_G,
+    H              = GLFW_KEY_H,
+    I              = GLFW_KEY_I,
+    J              = GLFW_KEY_J,
+    K              = GLFW_KEY_K,
+    L              = GLFW_KEY_L,
+    M              = GLFW_KEY_M,
+    N              = GLFW_KEY_N,
+    O              = GLFW_KEY_O,
+    P              = GLFW_KEY_P,
+    Q              = GLFW_KEY_Q,
+    R              = GLFW_KEY_R,
+    S              = GLFW_KEY_S,
+    T              = GLFW_KEY_T,
+    U              = GLFW_KEY_U,
+    V              = GLFW_KEY_V,
+    W              = GLFW_KEY_W,
+    X              = GLFW_KEY_X,
+    Y              = GLFW_KEY_Y,
+    Z              = GLFW_KEY_Z,
+    LeftBracket    = GLFW_KEY_LEFT_BRACKET,     /* [ */
+    Backslash      = GLFW_KEY_BACKSLASH,        /* \ */
+    RightBracket   = GLFW_KEY_RIGHT_BRACKET,    /* ] */
+    GraveAccent    = GLFW_KEY_GRAVE_ACCENT,     /* ` */
+    World1         = GLFW_KEY_WORLD_1,          /* non-US #1 */
+    World2         = GLFW_KEY_WORLD_2,          /* non-US #2 */
+
+    // Function keys
+    Escape         = GLFW_KEY_ESCAPE,
+    Enter          = GLFW_KEY_ENTER,
+    Tab            = GLFW_KEY_TAB,
+    Backspace      = GLFW_KEY_BACKSPACE,
+    Insert         = GLFW_KEY_INSERT,
+    Delete         = GLFW_KEY_DELETE,
+    Right          = GLFW_KEY_RIGHT,
+    Left           = GLFW_KEY_LEFT,
+    Down           = GLFW_KEY_DOWN,
+    Up             = GLFW_KEY_UP,
+    PageUp         = GLFW_KEY_PAGE_UP,
+    PageDown       = GLFW_KEY_PAGE_DOWN,
+    Home           = GLFW_KEY_HOME,
+    End            = GLFW_KEY_END,
+    CapsLock       = GLFW_KEY_CAPS_LOCK,
+    ScrollLock     = GLFW_KEY_SCROLL_LOCK,
+    NumLock        = GLFW_KEY_NUM_LOCK,
+    PrintScreen    = GLFW_KEY_PRINT_SCREEN,
+    Pause          = GLFW_KEY_PAUSE,
+    F1             = GLFW_KEY_F1,
+    F2             = GLFW_KEY_F2,
+    F3             = GLFW_KEY_F3,
+    F4             = GLFW_KEY_F4,
+    F5             = GLFW_KEY_F5,
+    F6             = GLFW_KEY_F6,
+    F7             = GLFW_KEY_F7,
+    F8             = GLFW_KEY_F8,
+    F9             = GLFW_KEY_F9,
+    F10            = GLFW_KEY_F10,
+    F11            = GLFW_KEY_F11,
+    F12            = GLFW_KEY_F12,
+    F13            = GLFW_KEY_F13,
+    F14            = GLFW_KEY_F14,
+    F15            = GLFW_KEY_F15,
+    F16            = GLFW_KEY_F16,
+    F17            = GLFW_KEY_F17,
+    F18            = GLFW_KEY_F18,
+    F19            = GLFW_KEY_F19,
+    F20            = GLFW_KEY_F20,
+    F21            = GLFW_KEY_F21,
+    F22            = GLFW_KEY_F22,
+    F23            = GLFW_KEY_F23,
+    F24            = GLFW_KEY_F24,
+    F25            = GLFW_KEY_F25,
+    Keypad0        = GLFW_KEY_KP_0,
+    Keypad1        = GLFW_KEY_KP_1,
+    Keypad2        = GLFW_KEY_KP_2,
+    Keypad3        = GLFW_KEY_KP_3,
+    Keypad4        = GLFW_KEY_KP_4,
+    Keypad5        = GLFW_KEY_KP_5,
+    Keypad6        = GLFW_KEY_KP_6,
+    Keypad7        = GLFW_KEY_KP_7,
+    Keypad8        = GLFW_KEY_KP_8,
+    Keypad9        = GLFW_KEY_KP_9,
+    KeypadDecimal  = GLFW_KEY_KP_DECIMAL,
+    KeypadDivide   = GLFW_KEY_KP_DIVIDE,
+    KeypadMultiply = GLFW_KEY_KP_MULTIPLY,
+    KeypadSubtract = GLFW_KEY_KP_SUBTRACT,
+    KeypadAdd      = GLFW_KEY_KP_ADD,
+    KeypadEnter    = GLFW_KEY_KP_ENTER,
+    KeypadEqual    = GLFW_KEY_KP_EQUAL,
+    LeftShift      = GLFW_KEY_LEFT_SHIFT,
+    LeftControl    = GLFW_KEY_LEFT_CONTROL,
+    LeftAlt        = GLFW_KEY_LEFT_ALT,
+    LeftSuper      = GLFW_KEY_LEFT_SUPER,
+    RightShift     = GLFW_KEY_RIGHT_SHIFT,
+    RightControl   = GLFW_KEY_RIGHT_CONTROL,
+    RightAlt       = GLFW_KEY_RIGHT_ALT,
+    RightSuper     = GLFW_KEY_RIGHT_SUPER,
+    Menu           = GLFW_KEY_MENU,
+    
+    Last           = GLFW_KEY_LAST,
+};
+
 class Keyboard
 {
-public:
-    enum Key {
-        // Printable keys
-        KeySpace          = GLFW_KEY_SPACE,
-        KeyApostrophe     = GLFW_KEY_APOSTROPHE,   /* ' */
-        KeyComma          = GLFW_KEY_COMMA,        /* , */
-        KeyMinus          = GLFW_KEY_MINUS,        /* - */
-        KeyPeriod         = GLFW_KEY_PERIOD,       /* . */
-        KeySlash          = GLFW_KEY_SLASH,        /* / */
-        Key0              = GLFW_KEY_0,
-        Key1              = GLFW_KEY_1,
-        Key2              = GLFW_KEY_2,
-        Key3              = GLFW_KEY_3,
-        Key4              = GLFW_KEY_4,
-        Key5              = GLFW_KEY_5,
-        Key6              = GLFW_KEY_6,
-        Key7              = GLFW_KEY_7,
-        Key8              = GLFW_KEY_8,
-        Key9              = GLFW_KEY_9,
-        KeySemicolon      = GLFW_KEY_SEMICOLON,    /* ; */
-        KeyEqual          = GLFW_KEY_EQUAL,        /* = */
-        KeyA              = GLFW_KEY_A,
-        KeyB              = GLFW_KEY_B,
-        KeyC              = GLFW_KEY_C,
-        KeyD              = GLFW_KEY_D,
-        KeyE              = GLFW_KEY_E,
-        KeyF              = GLFW_KEY_F,
-        KeyG              = GLFW_KEY_G,
-        KeyH              = GLFW_KEY_H,
-        KeyI              = GLFW_KEY_I,
-        KeyJ              = GLFW_KEY_J,
-        KeyK              = GLFW_KEY_K,
-        KeyL              = GLFW_KEY_L,
-        KeyM              = GLFW_KEY_M,
-        KeyN              = GLFW_KEY_N,
-        KeyO              = GLFW_KEY_O,
-        KeyP              = GLFW_KEY_P,
-        KeyQ              = GLFW_KEY_Q,
-        KeyR              = GLFW_KEY_R,
-        KeyS              = GLFW_KEY_S,
-        KeyT              = GLFW_KEY_T,
-        KeyU              = GLFW_KEY_U,
-        KeyV              = GLFW_KEY_V,
-        KeyW              = GLFW_KEY_W,
-        KeyX              = GLFW_KEY_X,
-        KeyY              = GLFW_KEY_Y,
-        KeyZ              = GLFW_KEY_Z,
-        KeyLeftBracket    = GLFW_KEY_LEFT_BRACKET,     /* [ */
-        Keybackslash      = GLFW_KEY_BACKSLASH,        /* \ */
-        KeyRightBracket   = GLFW_KEY_RIGHT_BRACKET,    /* ] */
-        KeyGraveAccent    = GLFW_KEY_GRAVE_ACCENT,     /* ` */
-        KeyWorld1         = GLFW_KEY_WORLD_1,          /* non-US #1 */
-        KeyWorld2         = GLFW_KEY_WORLD_2,          /* non-US #2 */
-
-        // Function keys
-        KeyEscape         = GLFW_KEY_ESCAPE,
-        KeyEnter          = GLFW_KEY_ENTER,
-        KeyTab            = GLFW_KEY_TAB,
-        KeyBackspace      = GLFW_KEY_BACKSPACE,
-        KeyInsert         = GLFW_KEY_INSERT,
-        KeyDelete         = GLFW_KEY_DELETE,
-        KeyRight          = GLFW_KEY_RIGHT,
-        KeyLeft           = GLFW_KEY_LEFT,
-        KeyDown           = GLFW_KEY_DOWN,
-        KeyUp             = GLFW_KEY_UP,
-        KeyPageUp         = GLFW_KEY_PAGE_UP,
-        KeyPageDown       = GLFW_KEY_PAGE_DOWN,
-        KeyHome           = GLFW_KEY_HOME,
-        KeyEnd            = GLFW_KEY_END,
-        KeyCapsLock       = GLFW_KEY_CAPS_LOCK,
-        KeyScrollLock     = GLFW_KEY_SCROLL_LOCK,
-        KeyNumLock        = GLFW_KEY_NUM_LOCK,
-        KeyPrintScreen    = GLFW_KEY_PRINT_SCREEN,
-        KeyPause          = GLFW_KEY_PAUSE,
-        KeyF1             = GLFW_KEY_F1,
-        KeyF2             = GLFW_KEY_F2,
-        KeyF3             = GLFW_KEY_F3,
-        KeyF4             = GLFW_KEY_F4,
-        KeyF5             = GLFW_KEY_F5,
-        KeyF6             = GLFW_KEY_F6,
-        KeyF7             = GLFW_KEY_F7,
-        KeyF8             = GLFW_KEY_F8,
-        KeyF9             = GLFW_KEY_F9,
-        KeyF10            = GLFW_KEY_F10,
-        KeyF11            = GLFW_KEY_F11,
-        KeyF12            = GLFW_KEY_F12,
-        KeyF13            = GLFW_KEY_F13,
-        KeyF14            = GLFW_KEY_F14,
-        KeyF15            = GLFW_KEY_F15,
-        KeyF16            = GLFW_KEY_F16,
-        KeyF17            = GLFW_KEY_F17,
-        KeyF18            = GLFW_KEY_F18,
-        KeyF19            = GLFW_KEY_F19,
-        KeyF20            = GLFW_KEY_F20,
-        KeyF21            = GLFW_KEY_F21,
-        KeyF22            = GLFW_KEY_F22,
-        KeyF23            = GLFW_KEY_F23,
-        KeyF24            = GLFW_KEY_F24,
-        KeyF25            = GLFW_KEY_F25,
-        KeyKeypad0        = GLFW_KEY_KP_0,
-        KeyKeypad1        = GLFW_KEY_KP_1,
-        KeyKeypad2        = GLFW_KEY_KP_2,
-        KeyKeypad3        = GLFW_KEY_KP_3,
-        KeyKeypad4        = GLFW_KEY_KP_4,
-        KeyKeypad5        = GLFW_KEY_KP_5,
-        KeyKeypad6        = GLFW_KEY_KP_6,
-        KeyKeypad7        = GLFW_KEY_KP_7,
-        KeyKeypad8        = GLFW_KEY_KP_8,
-        KeyKeypad9        = GLFW_KEY_KP_9,
-        KeyKeypadDecimal  = GLFW_KEY_KP_DECIMAL,
-        KeyKeypadDivide   = GLFW_KEY_KP_DIVIDE,
-        KeyKeypadMultiply = GLFW_KEY_KP_MULTIPLY,
-        KeyKeypadSubtract = GLFW_KEY_KP_SUBTRACT,
-        KeyKeypadAdd      = GLFW_KEY_KP_ADD,
-        KeyKeypadEnter    = GLFW_KEY_KP_ENTER,
-        KeyKeypadEqual    = GLFW_KEY_KP_EQUAL,
-        KeyLeftShift      = GLFW_KEY_LEFT_SHIFT,
-        KeyLeftControl    = GLFW_KEY_LEFT_CONTROL,
-        KeyLeftAlt        = GLFW_KEY_LEFT_ALT,
-        KeyLeftSuper      = GLFW_KEY_LEFT_SUPER,
-        KeyRightShift     = GLFW_KEY_RIGHT_SHIFT,
-        KeyRightControl   = GLFW_KEY_RIGHT_CONTROL,
-        KeyRightAlt       = GLFW_KEY_RIGHT_ALT,
-        KeyRightSuper     = GLFW_KEY_RIGHT_SUPER,
-        KeyMenu           = GLFW_KEY_MENU,
-        
-        KeyLast           = GLFW_KEY_LAST,
-    };
-
 public:
     Keyboard();
 
@@ -151,8 +151,11 @@ public:
     bool isKeyHeld(Key key) const;
 
 private:
-    std::bitset<KeyLast + 1> m_OldKeys;
-    std::bitset<KeyLast + 1> m_NewKeys;
+    static constexpr std::size_t bitCount = static_cast<std::size_t>(Key::Last) + 1;
+
+private:
+    std::bitset<bitCount> m_OldKeys;
+    std::bitset<bitCount> m_NewKeys;
 };
 
 

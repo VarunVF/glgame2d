@@ -1,9 +1,11 @@
+#include "glgame2d/Keyboard.hpp"
 #include <cmath>
 #include <format>
 #include <string>
 
 #include <glm/glm.hpp>
 
+#include <glgame2d/Controller.hpp>
 #include <glgame2d/glgame2d.hpp>
 #include <glgame2d/logging.hpp>
 
@@ -54,6 +56,8 @@ int main()
     if (!tilemap.isLoaded())
         glgame2d::logging::error("[game] Tilemap failed to load, check assets path");
     
+    glgame2d::Controller controller;
+
     // The clock should start ticking right before the mainloop,
     // so that deltaTime excludes the initial loading.
     float deltaTime = 0.0f;
@@ -69,14 +73,17 @@ int main()
 
         glm::vec2 movement{};
         input.begin(window);
-        if (input.isHeld(glgame2d::Keyboard::KEY_D))
+        if (input.isHeld(glgame2d::Key::D))
             movement.x += playerMoveSpeed;
-        if (input.isHeld(glgame2d::Keyboard::KEY_A))
+        if (input.isHeld(glgame2d::Key::A))
             movement.x -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Keyboard::KEY_W))
+        if (input.isHeld(glgame2d::Key::W))
             movement.y -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Keyboard::KEY_S))
+        if (input.isHeld(glgame2d::Key::S))
             movement.y += playerMoveSpeed;
+
+        controller.begin();
+        controller.printDebug();
 
         player.update(deltaTime, tilemap, movement);
         

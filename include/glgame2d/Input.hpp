@@ -11,11 +11,6 @@ namespace glgame2d {
 class Input
 {
 public:
-    using Key = Keyboard::Key;
-    using MouseButton = Mouse::Button;
-    using MousePosition = Mouse::Position;
-
-public:
     Input();
 
     void begin(const Window& window);

@@ -17,7 +17,7 @@ public:
     void bind() const;
 
 private:
-    enum class ShaderType { VERTEX, FRAGMENT };
+    enum class ShaderType { Vertex, Fragment };
     static bool validateShaderSource(ShaderType type, unsigned int shaderID);
     static std::string readFile(const char* filePath);
 

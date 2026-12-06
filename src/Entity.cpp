@@ -27,7 +27,7 @@ void Entity::move(float dx, float dy)
 
 void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& inputVelocity)
 {
-    enum CollisionDirection { TOP, BOTTOM, LEFT, RIGHT };
+    enum CollisionDirection { Top, Bottom, Left, Right };
     std::array<bool, 4> collisions = { false, false, false, false };
 
     // Euler Integration
@@ -52,11 +52,11 @@ void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& in
         {
             if (frameMovement.x > 0) {
                 entityRect.x = rect.x - entityRect.w;
-                collisions[RIGHT] = true;
+                collisions[Right] = true;
             }
             else if (frameMovement.x < 0) {
                 entityRect.x = rect.x + rect.w;
-                collisions[LEFT] = true;
+                collisions[Left] = true;
             }
             m_Displacement.x = entityRect.x;
         }
@@ -74,20 +74,20 @@ void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& in
         {
             if (frameMovement.y > 0) {
                 entityRect.y = rect.y - entityRect.h;
-                collisions[BOTTOM] = true;
+                collisions[Bottom] = true;
             }
             else if (frameMovement.y < 0) {
                 entityRect.y = rect.y + rect.h;
-                collisions[TOP] = true;
+                collisions[Top] = true;
             }
             m_Displacement.y = entityRect.y;
         }
     }
 
     // Reset velocities, wall jumps, etc ...
-    if (collisions[LEFT] || collisions[RIGHT])
+    if (collisions[Left] || collisions[Right])
         m_Velocity.x = 0.0f;
-    if (collisions[TOP] || collisions[BOTTOM]) {
+    if (collisions[Top] || collisions[Bottom]) {
         m_Velocity.y = 0.0f;
         m_AirTime = 0.0f;
     }
