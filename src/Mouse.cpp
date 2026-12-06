@@ -14,23 +14,23 @@ void Mouse::begin(const Window& window)
     m_OldButtons = m_NewButtons;
     m_NewButtons = 0;
 
-    for (int i = 0; i < BUTTON_LAST + 1; i++)
+    for (int i = 0; i < ButtonLast + 1; i++)
         m_NewButtons[i] = glfwGetMouseButton(window.getGLFWWindow(), i) == GLFW_PRESS;
 }
 
-bool Mouse::isButtonJustPressed(MouseButton key)
+bool Mouse::isButtonJustPressed(Button button) const
 {
-    return !m_OldButtons[key] && m_NewButtons[key];
+    return !m_OldButtons[button] && m_NewButtons[button];
 }
 
-bool Mouse::isButtonJustReleased(MouseButton key)
+bool Mouse::isButtonJustReleased(Button button) const
 {
-    return m_OldButtons[key] && !m_NewButtons[key];
+    return m_OldButtons[button] && !m_NewButtons[button];
 }
 
-bool Mouse::isButtonHeld(MouseButton key)
+bool Mouse::isButtonHeld(Button button) const
 {
-    return m_NewButtons[key];
+    return m_NewButtons[button];
 }
 
 Mouse::Position Mouse::getPosition(const Window& window) const

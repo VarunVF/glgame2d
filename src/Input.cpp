@@ -15,32 +15,32 @@ void Input::begin(const Window& window)
     m_Mouse.begin(window);
 }
 
-bool Input::isJustPressed(Key key)
+bool Input::isJustPressed(Key key) const
 {
     return m_Keyboard.isKeyJustPressed(key);
 }
 
-bool Input::isJustReleased(Key key)
+bool Input::isJustReleased(Key key) const
 {
     return m_Keyboard.isKeyJustReleased(key);
 }
 
-bool Input::isHeld(Key key)
+bool Input::isHeld(Key key) const
 {
     return m_Keyboard.isKeyHeld(key);
 }
 
-bool Input::isJustPressed(MouseButton key)
+bool Input::isJustPressed(MouseButton key) const
 {
     return m_Mouse.isButtonJustPressed(key);
 }
 
-bool Input::isJustReleased(MouseButton key)
+bool Input::isJustReleased(MouseButton key) const
 {
     return m_Mouse.isButtonJustReleased(key);
 }
 
-bool Input::isHeld(MouseButton key)
+bool Input::isHeld(MouseButton key) const
 {
     return m_Mouse.isButtonHeld(key);
 }

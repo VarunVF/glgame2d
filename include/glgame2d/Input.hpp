@@ -1,8 +1,8 @@
 #pragma once
 
-#include "glgame2d/Window.hpp"
 #include "glgame2d/Keyboard.hpp"
 #include "glgame2d/Mouse.hpp"
+#include "glgame2d/Window.hpp"
 
 
 namespace glgame2d {
@@ -12,7 +12,7 @@ class Input
 {
 public:
     using Key = Keyboard::Key;
-    using MouseButton = Mouse::MouseButton;
+    using MouseButton = Mouse::Button;
     using MousePosition = Mouse::Position;
 
 public:
@@ -20,13 +20,13 @@ public:
 
     void begin(const Window& window);
 
-    bool isJustPressed(Key key);
-    bool isJustReleased(Key key);
-    bool isHeld(Key key);
+    bool isJustPressed(Key key) const;
+    bool isJustReleased(Key key) const;
+    bool isHeld(Key key) const;
 
-    bool isJustPressed(MouseButton key);
-    bool isJustReleased(MouseButton key);
-    bool isHeld(MouseButton key);
+    bool isJustPressed(MouseButton key) const;
+    bool isJustReleased(MouseButton key) const;
+    bool isHeld(MouseButton key) const;
 
     MousePosition getMousePosition(const Window& window) const;
 
