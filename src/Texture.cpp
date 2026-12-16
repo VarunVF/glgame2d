@@ -4,12 +4,12 @@
 #include <filesystem>
 #include <string>
 
-#include "glgame2d/OpenGL.hpp"
 #include <stb_image.h>
 
 #include "glgame2d/ensureContextOrAbort.hpp"
 #include "glgame2d/GLCall.hpp"
 #include "glgame2d/logging.hpp"
+#include "glgame2d/OpenGL.hpp"
 
 
 namespace glgame2d {

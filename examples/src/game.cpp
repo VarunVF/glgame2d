@@ -5,7 +5,6 @@
 #include <glm/glm.hpp>
 
 #include <glgame2d/glgame2d.hpp>
-#include <glgame2d/logging.hpp>
 
 
 constexpr int windowWidth = 640, windowHeight = 480;

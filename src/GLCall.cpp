@@ -3,9 +3,8 @@
 #include <cassert>
 #include <unordered_map>
 
-#include "glgame2d/OpenGL.hpp"
-
 #include "glgame2d/logging.hpp"
+#include "glgame2d/OpenGL.hpp"
 
 
 namespace glgame2d::detail {

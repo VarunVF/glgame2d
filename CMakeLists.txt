@@ -93,6 +93,9 @@ add_library(glgame2d
 target_include_directories(glgame2d PUBLIC
 	"include/"
 )
+target_compile_definitions(glgame2d PUBLIC
+	GLFW_INCLUDE_NONE
+)
 
 if(EMSCRIPTEN)
 	# Web: WebGL 2 (OpenGL ES 3.0) and Emscripten's GLFW port. These are

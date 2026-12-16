@@ -7,9 +7,9 @@
 #include <glm/glm.hpp>
 
 #include "glgame2d/Camera.hpp"
-#include <glgame2d/Font.hpp>
-#include <glgame2d/Shader.hpp>
-#include <glgame2d/Window.hpp>
+#include "glgame2d/Font.hpp"
+#include "glgame2d/Shader.hpp"
+#include "glgame2d/Window.hpp"
 
 
 struct GLFWwindow;

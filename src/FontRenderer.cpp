@@ -10,7 +10,6 @@
 #include <string>
 #include <vector>
 
-#include "glgame2d/OpenGL.hpp"
 #include <glm/glm.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
@@ -18,6 +17,7 @@
 #include <stb_truetype.h>
 
 #include "glgame2d/GLCall.hpp"
+#include "glgame2d/OpenGL.hpp"
 #include "glgame2d/Shader.hpp"
 
 

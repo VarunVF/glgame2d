@@ -2,9 +2,9 @@
 
 #include <cstdlib>
 
-#include "glgame2d/logging.hpp"
-
 #include <miniaudio.h>
+
+#include "glgame2d/logging.hpp"
 
 
 namespace glgame2d {

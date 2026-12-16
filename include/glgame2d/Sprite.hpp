@@ -2,8 +2,8 @@
 
 #include <glm/glm.hpp>
 
-#include "Rect.hpp"
-#include "Texture.hpp"
+#include "glgame2d/Rect.hpp"
+#include "glgame2d/Texture.hpp"
 
 
 namespace glgame2d {

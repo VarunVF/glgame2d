@@ -1,14 +1,15 @@
 #include "glgame2d/Window.hpp"
-#include "glgame2d/GLCall.hpp"
-#include "glgame2d/logging.hpp"
 
 #include <cassert>
 #include <stdexcept>
 #include <string>
 
-#include "glgame2d/OpenGL.hpp"
 #include <GLFW/glfw3.h>
 #include <stb_image.h>
+
+#include "glgame2d/GLCall.hpp"
+#include "glgame2d/logging.hpp"
+#include "glgame2d/OpenGL.hpp"
 
 
 namespace glgame2d {

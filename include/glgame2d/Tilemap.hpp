@@ -8,15 +8,14 @@
 #include <unordered_map>
 #include <vector>
 
+#include <glm/glm.hpp>
+#include <nlohmann/json_fwd.hpp>
+
 #include "glgame2d/FixedList.hpp"
 #include "glgame2d/Rect.hpp"
 #include "glgame2d/Renderer.hpp"
 #include "glgame2d/Sprite.hpp"
 #include "glgame2d/Texture.hpp"
-#include "glgame2d/Window.hpp"
-
-#include <glm/glm.hpp>
-#include <nlohmann/json_fwd.hpp>
 
 
 namespace glgame2d {

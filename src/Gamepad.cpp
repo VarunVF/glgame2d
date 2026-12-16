@@ -5,7 +5,7 @@
 
 #include <GLFW/glfw3.h>
 
-#include <glgame2d/logging.hpp>
+#include "glgame2d/logging.hpp"
 
 
 namespace glgame2d {

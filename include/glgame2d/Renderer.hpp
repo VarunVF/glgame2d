@@ -2,9 +2,9 @@
 
 #include <glm/glm.hpp>
 
-#include "QuadVAO.hpp"
-#include "Shader.hpp"
-#include "Sprite.hpp"
+#include "glgame2d/QuadVAO.hpp"
+#include "glgame2d/Shader.hpp"
+#include "glgame2d/Sprite.hpp"
 
 
 namespace glgame2d {

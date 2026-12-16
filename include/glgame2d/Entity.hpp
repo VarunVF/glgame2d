@@ -2,11 +2,8 @@
 
 #include <glm/glm.hpp>
 
-#include "Sprite.hpp"
-
-namespace glgame2d {
-    class Tilemap;
-} // namespace glgame2d
+#include "glgame2d/Sprite.hpp"
+#include "glgame2d/Tilemap.hpp"
 
 
 namespace glgame2d {
