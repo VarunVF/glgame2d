@@ -13,6 +13,8 @@ The sign convention generally used is to take rightwards and downwards as positi
 - Physics: gravity is also positive downwards. So an upwards jump for example should use a negative y velocity.
 - Tilemap loading: Tiled maps are used as is, since Tiled also uses y-down convention.
 - Tilemap collision layers: every tile in a tile layer is solid. Tile objects in an object layer are drawn but not solid.
+- Gamepad axis values for both joysticks are in the range [-1, 1], increasing rightwards and downwards.
+- Gamepad axis values for both triggers are in the range [0, 1], increasing the further down the trigger is pressed.
 
 ## Installation
 

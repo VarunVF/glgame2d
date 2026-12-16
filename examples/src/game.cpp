@@ -1,22 +1,49 @@
-#include "glgame2d/Keyboard.hpp"
 #include <cmath>
 #include <format>
 #include <string>
 
 #include <glm/glm.hpp>
 
-#include <glgame2d/Controller.hpp>
 #include <glgame2d/glgame2d.hpp>
 #include <glgame2d/logging.hpp>
 
 
 constexpr int windowWidth = 640, windowHeight = 480;
 constexpr float playerMoveSpeed = 300.0f;
+constexpr float deadzone = 0.2f;
 constexpr float cameraRate = 2.0f;
 constexpr float textSize = 0.5f;
 constexpr glm::vec3 textPosition{ 0.8f, -0.8f, 0.0f };
 constexpr glm::vec4 textColor{ 1.0f, 1.0f, 1.0f, 0.5f };
 
+
+bool isActionUpPressed(const glgame2d::Input& input)
+{
+    return input.isHeld(glgame2d::Key::W)
+        || input.isHeld(glgame2d::GamepadButton::DpadUp)
+        || input.getGamepadJoystickValue(glgame2d::GamepadJoystick::LeftY) < -deadzone;
+}
+
+bool isActionLeftPressed(const glgame2d::Input& input)
+{
+    return input.isHeld(glgame2d::Key::A)
+        || input.isHeld(glgame2d::GamepadButton::DpadLeft)
+        || input.getGamepadJoystickValue(glgame2d::GamepadJoystick::LeftX) < -deadzone;
+}
+
+bool isActionDownPressed(const glgame2d::Input& input)
+{
+    return input.isHeld(glgame2d::Key::S)
+        || input.isHeld(glgame2d::GamepadButton::DpadDown)
+        || input.getGamepadJoystickValue(glgame2d::GamepadJoystick::LeftY) > deadzone;
+}
+
+bool isActionRightPressed(const glgame2d::Input& input)
+{
+    return input.isHeld(glgame2d::Key::D)
+        || input.isHeld(glgame2d::GamepadButton::DpadRight)
+        || input.getGamepadJoystickValue(glgame2d::GamepadJoystick::LeftX) > deadzone;
+}
 
 float easeFactor(float deltaTime, float scale)
 {
@@ -55,8 +82,6 @@ int main()
     glgame2d::Tilemap tilemap{ "assets/map/map.tmj" };
     if (!tilemap.isLoaded())
         glgame2d::logging::error("[game] Tilemap failed to load, check assets path");
-    
-    glgame2d::Controller controller;
 
     // The clock should start ticking right before the mainloop,
     // so that deltaTime excludes the initial loading.
@@ -73,17 +98,14 @@ int main()
 
         glm::vec2 movement{};
         input.begin(window);
-        if (input.isHeld(glgame2d::Key::D))
+        if (isActionRightPressed(input))
             movement.x += playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::A))
+        if (isActionLeftPressed(input))
             movement.x -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::W))
+        if (isActionUpPressed(input))
             movement.y -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::S))
+        if (isActionDownPressed(input))
             movement.y += playerMoveSpeed;
-
-        controller.begin();
-        controller.printDebug();
 
         player.update(deltaTime, tilemap, movement);
         
