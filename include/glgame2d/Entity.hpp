@@ -11,6 +11,13 @@ namespace glgame2d {
 
 class Entity
 {
+protected:
+    struct Contacts
+    {
+        bool left = false, right = false;
+        bool top = false, bottom = false;
+    };
+    
 public:
     /**
      * @brief Construct a new Entity object
@@ -30,17 +37,25 @@ public:
      */
     void update(float deltaTime, const Tilemap& tilemap, const glm::vec2& inputVelocity);
     
-    const float& x() const;
-    const float& y() const;
+    float x() const { return m_Sprite.position.x; }
+    float y() const { return m_Sprite.position.y; }
 
-    bool collides(const Entity& other) const;
-    bool collides(const Sprite& sprite) const;
+    bool isOnFloor() const     { return m_Contacts.bottom; }
+    bool isOnCeiling() const   { return m_Contacts.top; }
+    bool isOnLeftWall() const  { return m_Contacts.left; }
+    bool isOnRightWall() const { return m_Contacts.right; }
 
-    const Sprite& getSprite() const;
-    Sprite& getSprite();
+    void setVelocityY(float velocity) { m_Velocity.y = velocity; }
+
+    bool collides(const Entity& other) const { return m_Sprite.collides(other.m_Sprite); }
+    bool collides(const Sprite& sprite) const { return m_Sprite.collides(sprite); }
+
+    const Sprite& getSprite() const { return m_Sprite; }
+    Sprite& getSprite()             { return m_Sprite; }
 
 protected:
     Sprite m_Sprite;
+    Contacts m_Contacts;
     glm::vec2 m_Displacement;
     glm::vec2 m_Acceleration;
     glm::vec2 m_Velocity;

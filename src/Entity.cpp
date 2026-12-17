@@ -1,7 +1,5 @@
 #include "glgame2d/Entity.hpp"
 
-#include <array>
-
 #include "glgame2d/Rect.hpp"
 #include "glgame2d/Tilemap.hpp"
 
@@ -11,6 +9,7 @@ namespace glgame2d {
 
 Entity::Entity(Sprite sprite, float gravity, float terminalVelocity)
     : m_Sprite{ std::move(sprite) },
+    m_Contacts{},
     m_Displacement{ m_Sprite.position },
     m_Acceleration{ 0.0f, gravity },
     m_Velocity{ 0.0f, 0.0f },
@@ -27,8 +26,7 @@ void Entity::move(float dx, float dy)
 
 void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& inputVelocity)
 {
-    enum CollisionDirection { Top, Bottom, Left, Right };
-    std::array<bool, 4> collisions = { false, false, false, false };
+    m_Contacts = {};
 
     // Euler Integration
     m_Velocity.y = std::fmin(m_TerminalVelocity, m_Velocity.y + m_Acceleration.y * deltaTime);
@@ -52,11 +50,11 @@ void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& in
         {
             if (frameMovement.x > 0) {
                 entityRect.x = rect.x - entityRect.w;
-                collisions[Right] = true;
+                m_Contacts.right = true;
             }
             else if (frameMovement.x < 0) {
                 entityRect.x = rect.x + rect.w;
-                collisions[Left] = true;
+                m_Contacts.left = true;
             }
             m_Displacement.x = entityRect.x;
         }
@@ -74,59 +72,29 @@ void Entity::update(float deltaTime, const Tilemap& tilemap, const glm::vec2& in
         {
             if (frameMovement.y > 0) {
                 entityRect.y = rect.y - entityRect.h;
-                collisions[Bottom] = true;
+                m_Contacts.bottom = true;
             }
             else if (frameMovement.y < 0) {
                 entityRect.y = rect.y + rect.h;
-                collisions[Top] = true;
+                m_Contacts.top = true;
             }
             m_Displacement.y = entityRect.y;
         }
     }
 
     // Reset velocities, wall jumps, etc ...
-    if (collisions[Left] || collisions[Right])
+    if (m_Contacts.left || m_Contacts.right)
         m_Velocity.x = 0.0f;
-    if (collisions[Top] || collisions[Bottom]) {
+    if (m_Contacts.top || m_Contacts.bottom)
         m_Velocity.y = 0.0f;
-        m_AirTime = 0.0f;
-    }
-    else {
+    
+    if (m_Contacts.bottom)
+        m_AirTime = 0;
+    else
         m_AirTime += deltaTime;
-    }
 
     // Set position for drawing
     m_Sprite.position = m_Displacement;
-}
-
-const float& Entity::x() const
-{
-    return m_Sprite.position.x;
-}
-
-const float& Entity::y() const
-{
-    return m_Sprite.position.y;
-}
-
-bool Entity::collides(const Entity& other) const
-{
-    return m_Sprite.collides(other.m_Sprite);
-}
-
-bool Entity::collides(const Sprite& sprite) const
-{
-    return m_Sprite.collides(sprite);
-}
-
-const Sprite& Entity::getSprite() const
-{
-    return m_Sprite;
-}
-
-Sprite& Entity::getSprite()
-{
-    return m_Sprite;
 }
 
 
