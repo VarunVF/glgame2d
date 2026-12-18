@@ -18,7 +18,7 @@ The sign convention generally used is to take rightwards and downwards as positi
 
 ## Installation
 
-This project uses the CMake build system.
+This project requires C++23. It uses the CMake build system.
 Clone the repository, configure and build.
 
 ```sh
