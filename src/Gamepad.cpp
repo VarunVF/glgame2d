@@ -125,16 +125,19 @@ void Gamepad::eventCallback(int id, int event)
 
 bool Gamepad::validateID(int id, std::source_location location)
 {
-    if (id < 0 || id > static_cast<int>(lastGamepad))
+    bool isValid = (id >= 0 && id < static_cast<int>(maxGamepads));
+    assert(isValid && "Invalid gamepad ID");
+    
+    static bool hasWarned = false;
+    if (!isValid && !hasWarned)
     {
-        assert(false && "Invalid gamepad ID");
-        
-        logging::warn("[Gamepad] {} was called with an invalid ID: {}", location.function_name(), id);
-        logging::info("[Gamepad] Valid IDs are in [{}, {})", firstGamepad, lastGamepad + 1);
-        return false;
+        logging::warn(
+            "[Gamepad] {} was called with an invalid ID {}, valid IDs are in [{}, {})",
+            location.function_name(), id, firstGamepad, maxGamepads);
+        hasWarned = true;
     }
 
-    return true;
+    return isValid;
 }
 
 
