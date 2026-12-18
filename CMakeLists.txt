@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.11)
+cmake_minimum_required(VERSION 3.14)
 project(glgame2d)
 
 set(CMAKE_CXX_STANDARD 23)
