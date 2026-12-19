@@ -63,7 +63,7 @@ int main()
     glgame2d::Input input{};
     
     glgame2d::FontRenderer fontRenderer{};
-    glgame2d::Font font{ "assets/arial.ttf", 64.0f };
+    glgame2d::Font font{ "assets/open_sans.ttf", 64.0f };
 
     glgame2d::Texture playerTexture{ "assets/awesomeface.png" };
     glgame2d::Entity player{
@@ -74,9 +74,9 @@ int main()
         }
     };
 
-    //glgame2d::Mixer mixer;
-    //auto music = mixer.load("assets/898361_The-Disturbance.mp3");
-    //mixer.play(music);
+    glgame2d::Mixer mixer;
+    auto music = mixer.load("assets/time_for_adventure.mp3");
+    mixer.play(music);
 
     glgame2d::Tilemap tilemap{ "assets/map/map.tmj" };
     if (!tilemap.isLoaded())
