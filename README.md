@@ -1,14 +1,90 @@
 # glgame2d
 
+A small 2D game framework written in C++ and built on OpenGL. Supports Windows, Linux, and web via emscripten (experimental).
+
+This project is meant for game jams and small games. Features are added based on what games need.
+For big or complex projects, use a modern game engine.
+
+![glgame2d demo](docs/demo.gif)
+
+## Example
+
+Below is a minimal example. You can find more in [`examples/`](examples).
+
+```cpp
+#include <glgame2d/glgame2d.hpp>
+
+constexpr float playerMoveSpeed = 300.0f;
+constexpr int windowWidth = 640, windowHeight = 480;
+
+int main()
+{
+    glgame2d::Window window{ windowWidth, windowHeight, "glgame2d" };
+    glgame2d::Renderer renderer;
+    glgame2d::Camera camera{{windowWidth, windowHeight}};
+    glgame2d::Input input;
+    
+    glgame2d::Texture playerTexture{
+        "assets/player.png",
+        glgame2d::TextureConfig{ .filterMode = glgame2d::FilterMode::Nearest }
+    };
+    glgame2d::Sprite player{
+        glm::vec2{  0.0f,  0.0f },
+        glm::vec2{ 32.0f, 32.0f },
+        &playerTexture
+    };
+
+    float deltaTime = 0.0f;
+    glgame2d::Clock clock{ 60.0f };
+
+    while (!window.shouldClose()) {
+        glm::vec2 velocity{ 0.0f, 0.0f };
+        input.begin(window);
+        if (input.isHeld(glgame2d::Key::W))
+            velocity.y -= playerMoveSpeed;
+        if (input.isHeld(glgame2d::Key::A))
+            velocity.x -= playerMoveSpeed;
+        if (input.isHeld(glgame2d::Key::S))
+            velocity.y += playerMoveSpeed;
+        if (input.isHeld(glgame2d::Key::D))
+            velocity.x += playerMoveSpeed;
+
+        player.position += velocity * deltaTime;
+        
+        renderer.clear();
+        renderer.beginScene(camera.getViewProjectionMatrix());
+        renderer.drawSprite(player);
+
+        window.swapBuffers();
+        window.pollEvents();
+
+        deltaTime = clock.tick();
+    }
+}
+```
+
+## Features
+
+- `Camera`: 2D camera with position, zoom, and world/screen conversion of coordinates.
+- `Clock`: game loop timing.
+- `Entity`: simple platformer body with tile collision. Contact queries such as `isOnFloor`, `isOnCeiling` is supported.
+- `Font` / `FontRenderer`: TrueType via stb_truetype, supports only ASCII for now.
+- `Input`: query input from keyboard, mouse, and gamepad.
+- `logging`: simple logging system for info/warn/error messages, on the main thread only.
+- `Mixer`: plays sounds via miniaudio. No looping or volume controls yet.
+- `Texture`: load GPU textures from files or from raw pixel data with custom filter and wrap settings.
+- `Tilemap`: load and render tilemaps made with [Tiled Map Editor](https://www.mapeditor.org/). Tile-layer collision is supported. Export tilemaps and tilesets in JSON format (`.tmj` / `.tsj`).
+- `Window`: GLFW window, supports icon and size queries.
+
 ## Conventions
 
-The sign convention generally used is to take rightwards and downwards as positive, which matches standard 2D computer graphics conventions.
 - World units are pixels. +x is right, +y is down.
 - The position of a Sprite is taken from its top-left corner, and its size extends right and down from that point. The same convention is used for Rect.
 - The position of a camera is the world point that is to be placed at the screen's centre.
 - For camera zooming, a zoom factor more than 1.0 zooms in (everything gets larger), while a zoom factor less than 1.0 zooms out.
 - Screen coordinates (such as in `worldToScreen`, the mouse) are window pixels. (0, 0) is at the top-left, and y grows downwards.
-- Screen coordinates extend to the window size, not the framebuffer size.
+- Screen coordinates extend to the window size, not the framebuffer size, because these values differ on HiDPI.
+- A `Rect` with position (x, y) and size (w, h) spans from its top-left corner (x, y) to its bottom-right corner (x+w, y+h). Two `Rect`s with touching edges do not overlap.
 - A `uvRect` is (u0, v0, u1, v1), where (u0, v0) is the top-left and (u1, v1) is the bottom-right of the texture. v = 0 is the image's top row (images aren't flipped on load).
 - Physics: gravity is also positive downwards. So an upwards jump for example should use a negative y velocity.
 - Tilemap loading: Tiled maps are used as is, since Tiled also uses y-down convention.
@@ -18,7 +94,7 @@ The sign convention generally used is to take rightwards and downwards as positi
 
 ## Installation
 
-This project requires C++23. It uses the CMake build system.
+This project requires C++23 (GCC 14+, Clang 18+ or MSVC 17.7+). It uses the CMake build system.
 Clone the repository, configure and build.
 
 ```sh
@@ -36,17 +112,17 @@ For example, on Debian and derivatives like Ubuntu:
 sudo apt install libwayland-dev libxkbcommon-dev xorg-dev
 ```
 
+To try the examples, run them from the `examples/` folder.
+```sh
+cd examples && ../build/examples/game
+```
+
 ## Running Tests
 
 Run `ctest` from the repo root:
 ```bash
 ctest --test-dir build/
 ```
-
-## Tilemaps
-
-glgame2d can load and render tilemaps made with [Tiled Map Editor](https://www.mapeditor.org/) through the `Tilemap` class.
-Export tilemaps and tilesets in JSON format (`.tmj` / `.tsj`).
 
 ## Third-Party Libraries
 
@@ -59,4 +135,8 @@ Export tilemaps and tilesets in JSON format (`.tmj` / `.tsj`).
 
 Font rendering is adapted from [stb-truetype-example](https://github.com/shreyaspranav/stb-truetype-example). Tests use [Catch2](https://github.com/catchorg/Catch2).
 
-See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full license texts.
+See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) and [examples/THIRD_PARTY_LICENSES.md](examples/THIRD_PARTY_LICENSES.md) for full license texts.
+
+## License
+
+[MIT License](LICENSE)

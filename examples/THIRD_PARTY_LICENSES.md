@@ -193,3 +193,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 Creative Commons Zero (CC0)
 
 Music by Brackeys, Sofia Thirslund
+
+## Pixel Platformer
+
+Creative Commons Zero (CC0)
+
+Tilemap and player pixel art by www.kenney.nl

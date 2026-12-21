@@ -10,6 +10,9 @@ if(WIN32)
     list(APPEND FONT_SOURCES "resources.rc")
 endif()
 
+add_executable(minimal "src/minimal.cpp")
+target_link_libraries(minimal PRIVATE glgame2d)
+
 add_executable(game ${GAME_SOURCES})
 target_link_libraries(game PRIVATE glgame2d)
 

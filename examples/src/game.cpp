@@ -8,12 +8,16 @@
 
 
 constexpr int windowWidth = 640, windowHeight = 480;
-constexpr float playerMoveSpeed = 300.0f;
+constexpr int tileSize = 18;
+constexpr float playerMoveSpeed = 150.0f;
+constexpr float jumpSpeed = 260.0f;
+constexpr float terminalVelocity = 400.0f;
 constexpr float deadzone = 0.2f;
 constexpr float cameraRate = 2.0f;
 constexpr float textSize = 0.5f;
 constexpr glm::vec3 textPosition{ 0.8f, -0.8f, 0.0f };
 constexpr glm::vec4 textColor{ 1.0f, 1.0f, 1.0f, 0.5f };
+constexpr glgame2d::Renderer::Color skyColor{ 0.53f, 0.75f, 0.92f, 1.0f };
 
 
 bool isActionUpPressed(const glgame2d::Input& input)
@@ -53,32 +57,38 @@ int main()
 {
     // A Window is required before creating other objects (such as Renderer, Texture)
     glgame2d::Window window{ windowWidth, windowHeight, "glgame2d", glgame2d::Window::WINDOWED };
-    window.setIcon("assets/container.jpg");
+    window.setIcon("assets/player.png");
     window.enableVSync();
     
     glgame2d::Renderer renderer{};
 
     glgame2d::Camera camera{{windowWidth, windowHeight}};
+    camera.setZoom(2.0f);
     glgame2d::Camera hudCamera{{windowWidth, windowHeight}};
     glgame2d::Input input{};
     
     glgame2d::FontRenderer fontRenderer{};
     glgame2d::Font font{ "assets/open_sans.ttf", 64.0f };
 
-    glgame2d::Texture playerTexture{ "assets/awesomeface.png" };
+    // Sample pixel art with Nearest so it stays sharp.
+    constexpr glgame2d::TextureConfig pixelArt{ glgame2d::FilterMode::Nearest };
+
+    glgame2d::Texture playerTexture{ "assets/player.png", pixelArt };
     glgame2d::Entity player{
         glgame2d::Sprite{
-            glm::vec2{  0.0f,  0.0f },
-            glm::vec2{ 32.0f, 32.0f },
+            glm::vec2{ 5 * tileSize, 4 * tileSize },  // on the first grass ledge
+            glm::vec2{ tileSize, tileSize },
             &playerTexture
-        }
+        },
+        600.0f,  // gravity (engine default)
+        terminalVelocity
     };
 
     glgame2d::Mixer mixer;
     auto music = mixer.load("assets/time_for_adventure.mp3");
     mixer.play(music);
 
-    glgame2d::Tilemap tilemap{ "assets/map/map.tmj" };
+    glgame2d::Tilemap tilemap{ "assets/map/map.tmj", pixelArt };
     if (!tilemap.isLoaded())
         glgame2d::logging::error("[game] Tilemap failed to load, check assets path");
 
@@ -101,8 +111,8 @@ int main()
             movement.x += playerMoveSpeed;
         if (isActionLeftPressed(input))
             movement.x -= playerMoveSpeed;
-        if (isActionUpPressed(input))
-            movement.y -= playerMoveSpeed;
+        if (isActionUpPressed(input) && player.isOnFloor())
+            player.setVelocityY(-jumpSpeed);
         if (isActionDownPressed(input))
             movement.y += playerMoveSpeed;
 
@@ -112,7 +122,7 @@ int main()
         glm::vec2 cameraMovement = (target - camera.getPosition()) * easeFactor(deltaTime, cameraRate);
         camera.move(cameraMovement.x, cameraMovement.y);
 
-        renderer.clear({ 0.0f, 0.0f, 0.0f, 1.0f });
+        renderer.clear(skyColor);
         renderer.beginScene(camera.getViewProjectionMatrix());
         tilemap.render(renderer);
         renderer.drawSprite(player.getSprite());
