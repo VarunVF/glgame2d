@@ -1,6 +1,7 @@
 # glgame2d
 
-A small 2D game framework written in C++ and built on OpenGL. Supports Windows, Linux, and web via emscripten (experimental).
+A 2D game framework in C++23, built on OpenGL 3.3 (desktop) and WebGL 2 (web).
+Supports Windows, Linux, and web via emscripten (experimental).
 
 This project is meant for game jams and small games. Features are added based on what games need.
 For big or complex projects, use a modern game engine.
@@ -67,11 +68,11 @@ int main()
 
 - `Camera`: 2D camera with position, zoom, and world/screen conversion of coordinates.
 - `Clock`: game loop timing.
-- `Entity`: simple platformer body with tile collision. Contact queries such as `isOnFloor`, `isOnCeiling` is supported.
-- `Font` / `FontRenderer`: TrueType via stb_truetype, supports only ASCII for now.
+- `Entity`: platformer body with gravity, tile collision, and contact queries (`isOnFloor`, `isOnCeiling`, ...).
+- `Font` / `FontRenderer`: TrueType fonts via stb_truetype (ASCII).
 - `Input`: query input from keyboard, mouse, and gamepad.
-- `logging`: simple logging system for info/warn/error messages, on the main thread only.
-- `Mixer`: plays sounds via miniaudio. No looping or volume controls yet.
+- `logging`: info/warn/error with a swappable output sink (main thread).
+- `Mixer`: plays sounds via miniaudio.
 - `Texture`: load GPU textures from files or from raw pixel data with custom filter and wrap settings.
 - `Tilemap`: load and render tilemaps made with [Tiled Map Editor](https://www.mapeditor.org/). Tile-layer collision is supported. Export tilemaps and tilesets in JSON format (`.tmj` / `.tsj`).
 - `Window`: GLFW window, supports icon and size queries.
@@ -119,10 +120,16 @@ cd examples && ../build/examples/game
 
 ## Running Tests
 
+Unit tests and rendering tests use Catch2.
+There are also pixel readbacks to check what is drawn.
+
 Run `ctest` from the repo root:
 ```bash
-ctest --test-dir build/
+ctest --test-dir build/ --output-on-failure
 ```
+
+For debugging, pass `-DGLGAME2D_SANITIZE=ON` to CMake to build with ASan and UBSan.
+
 
 ## Third-Party Libraries
 
