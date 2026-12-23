@@ -11,6 +11,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(catch2)
 
+include(Catch)
 
 # Tests
 
@@ -34,6 +35,6 @@ target_link_libraries(glgame2d_tests PRIVATE
     Catch2::Catch2WithMain
 )
 
-add_test(NAME glgame2d_tests COMMAND glgame2d_tests
+catch_discover_tests(glgame2d_tests
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
