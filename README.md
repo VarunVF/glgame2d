@@ -39,18 +39,14 @@ int main()
     glgame2d::Clock clock{ 60.0f };
 
     while (!window.shouldClose()) {
-        glm::vec2 velocity{ 0.0f, 0.0f };
+        float velocity = 0.0f;
         input.begin(window);
-        if (input.isHeld(glgame2d::Key::W))
-            velocity.y -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::A))
-            velocity.x -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::S))
-            velocity.y += playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::D))
-            velocity.x += playerMoveSpeed;
+        if (input.isHeld(glgame2d::Key::Left))
+            velocity -= playerMoveSpeed;
+        if (input.isHeld(glgame2d::Key::Right))
+            velocity += playerMoveSpeed;
 
-        player.position += velocity * deltaTime;
+        player.position.x += velocity * deltaTime;
         
         renderer.clear();
         renderer.beginScene(camera.getViewProjectionMatrix());
