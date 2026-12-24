@@ -32,6 +32,9 @@ Gamepad::Gamepad()
             else
                 logging::warn("[Gamepad] Device ID {} has no known gamepad mapping", id);
         }
+
+        m_NewState[id].axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER] = -1;
+        m_NewState[id].axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] = -1;
     }
 
     glfwSetJoystickCallback(eventCallback);
@@ -51,7 +54,13 @@ void Gamepad::begin()
     m_NewState = {};
 
     for (int id = firstGamepad; id < maxGamepads; id++)
-        glfwGetGamepadState(id, &m_NewState[id]);
+    {
+        if (glfwGetGamepadState(id, &m_NewState[id]) == GLFW_FALSE)
+        {
+            m_NewState[id].axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER] = -1;
+            m_NewState[id].axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] = -1;
+        }
+    }
 }
 
 bool Gamepad::isButtonJustPressed(GamepadButton button, int id) const

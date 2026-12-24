@@ -21,6 +21,7 @@ add_executable(glgame2d_tests
     "entity_tests.cpp"
     "font_renderer_tests.cpp"
     "font_tests.cpp"
+    "gamepad_tests.cpp"
     "logging_tests.cpp"
     "shader_tests.cpp"
     "sprite_tests.cpp"
