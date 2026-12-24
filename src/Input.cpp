@@ -54,34 +54,34 @@ MousePosition Input::getMousePosition(const Window& window) const
 }
 
 
-bool Input::isGamepadPresent() const
+bool Input::isGamepadPresent(int id) const
 {
-    return m_Gamepad.isPresent();
+    return m_Gamepad.isPresent(id);
 }
 
-bool Input::isJustPressed(GamepadButton button) const
+bool Input::isJustPressed(GamepadButton button, int id) const
 {
-    return m_Gamepad.isButtonJustPressed(button);
+    return m_Gamepad.isButtonJustPressed(button, id);
 }
 
-bool Input::isJustReleased(GamepadButton button) const
+bool Input::isJustReleased(GamepadButton button, int id) const
 {
-    return m_Gamepad.isButtonJustReleased(button);
+    return m_Gamepad.isButtonJustReleased(button, id);
 }
 
-bool Input::isHeld(GamepadButton button) const
+bool Input::isHeld(GamepadButton button, int id) const
 {
-    return m_Gamepad.isButtonHeld(button);
+    return m_Gamepad.isButtonHeld(button, id);
 }
 
-float Input::getGamepadJoystickValue(GamepadJoystick joystickAxis) const
+float Input::getGamepadJoystickValue(GamepadJoystick joystickAxis, int id) const
 {
-    return m_Gamepad.getJoystickValue(joystickAxis);
+    return m_Gamepad.getJoystickValue(joystickAxis, id);
 }
 
-float Input::getGamepadTriggerValue(GamepadTrigger trigger) const
+float Input::getGamepadTriggerValue(GamepadTrigger trigger, int id) const
 {
-    return m_Gamepad.getTriggerValue(trigger);
+    return m_Gamepad.getTriggerValue(trigger, id);
 }
 
 

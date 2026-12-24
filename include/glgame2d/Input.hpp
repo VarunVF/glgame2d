@@ -25,12 +25,12 @@ public:
     bool isHeld(MouseButton button) const;
     MousePosition getMousePosition(const Window& window) const;
 
-    bool isGamepadPresent() const;
-    bool isJustPressed(GamepadButton button) const;
-    bool isJustReleased(GamepadButton button) const;
-    bool isHeld(GamepadButton button) const;
-    float getGamepadJoystickValue(GamepadJoystick joystickAxis) const;
-    float getGamepadTriggerValue(GamepadTrigger trigger) const;
+    bool isGamepadPresent(int id = 0) const;
+    bool isJustPressed(GamepadButton button, int id = 0) const;
+    bool isJustReleased(GamepadButton button, int id = 0) const;
+    bool isHeld(GamepadButton button, int id = 0) const;
+    float getGamepadJoystickValue(GamepadJoystick joystickAxis, int id = 0) const;
+    float getGamepadTriggerValue(GamepadTrigger trigger, int id = 0) const;
 
 private:
     Gamepad m_Gamepad;
