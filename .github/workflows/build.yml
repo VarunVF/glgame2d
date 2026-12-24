@@ -1,0 +1,71 @@
+# Adapted from GitHub's starter workflow:
+# https://github.com/actions/starter-workflows/blob/main/ci/cmake-multi-platform.yml
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      # Report every platform's result, even if one fails.
+      fail-fast: false
+
+      matrix:
+        build_type: [Release]
+        os: [ubuntu-24.04, windows-latest]
+        c_compiler: [gcc-14, clang-18, cl]
+        include:
+          - os: windows-latest
+            c_compiler: cl
+            cpp_compiler: cl
+          - os: ubuntu-24.04
+            c_compiler: gcc-14
+            cpp_compiler: g++-14
+          - os: ubuntu-24.04
+            c_compiler: clang-18
+            cpp_compiler: clang++-18
+        exclude:
+          - os: windows-latest
+            c_compiler: gcc-14
+          - os: windows-latest
+            c_compiler: clang-18
+          - os: ubuntu-24.04
+            c_compiler: cl
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install Linux dependencies
+      if: runner.os == 'Linux'
+      # GLFW needs the Wayland and X11 headers. Xvfb and Mesa's software
+      # renderer give the tests a display and an OpenGL 3.3 context.
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y g++-14 clang-18 \
+          libwayland-dev libxkbcommon-dev xorg-dev libgl-dev libgl1-mesa-dri xvfb
+
+    - name: Configure CMake
+      run: >
+        cmake -B build
+        -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
+        -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
+        -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+    - name: Build
+      # --config is needed for the multi-config Visual Studio generator.
+      run: cmake --build build --config ${{ matrix.build_type }} --parallel
+
+    - name: Test
+      # Linux only: the Windows runners have no GPU, so no OpenGL 3.3 context.
+      if: runner.os == 'Linux'
+      run: xvfb-run -a ctest --test-dir build --build-config ${{ matrix.build_type }} --output-on-failure
