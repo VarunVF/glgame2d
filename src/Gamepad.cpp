@@ -14,7 +14,7 @@ namespace glgame2d {
 Gamepad::Gamepad()
     : m_OldState{}, m_NewState{}
 {
-    for (std::size_t id = firstGamepad; id < maxGamepads; id++)
+    for (int id = firstGamepad; id < maxGamepads; id++)
     {
         if (glfwJoystickIsGamepad(id))
         {
@@ -50,7 +50,7 @@ void Gamepad::begin()
     m_OldState = m_NewState;
     m_NewState = {};
 
-    for (std::size_t id = firstGamepad; id < maxGamepads; id++)
+    for (int id = firstGamepad; id < maxGamepads; id++)
         glfwGetGamepadState(id, &m_NewState[id]);
 }
 
@@ -84,7 +84,7 @@ bool Gamepad::isButtonHeld(GamepadButton button, int id) const
 float Gamepad::getJoystickValue(GamepadJoystick joystickAxis, int id) const
 {
     if (!validateID(id))
-        return false;
+        return 0.0f;
 
     std::size_t index = static_cast<std::size_t>(joystickAxis);
     return m_NewState[id].axes[index];
@@ -93,7 +93,7 @@ float Gamepad::getJoystickValue(GamepadJoystick joystickAxis, int id) const
 float Gamepad::getTriggerValue(GamepadTrigger trigger, int id) const
 {
     if (!validateID(id))
-        return false;
+        return 0.0f;
 
     std::size_t index = static_cast<std::size_t>(trigger);
     return (m_NewState[id].axes[index] + 1.0f) / 2.0f;
@@ -125,7 +125,7 @@ void Gamepad::eventCallback(int id, int event)
 
 bool Gamepad::validateID(int id, std::source_location location)
 {
-    bool isValid = (id >= 0 && id < static_cast<int>(maxGamepads));
+    bool isValid = (id >= 0 && id < maxGamepads);
     assert(isValid && "Invalid gamepad ID");
     
     static bool hasWarned = false;

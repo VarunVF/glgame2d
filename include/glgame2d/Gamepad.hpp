@@ -58,9 +58,9 @@ enum class GamepadTrigger {
 class Gamepad
 {
 public:
-    static constexpr std::size_t firstGamepad = GLFW_JOYSTICK_1;
-    static constexpr std::size_t lastGamepad  = GLFW_JOYSTICK_LAST;
-    static constexpr std::size_t maxGamepads  = lastGamepad + 1;
+    static constexpr int firstGamepad = GLFW_JOYSTICK_1;
+    static constexpr int lastGamepad  = GLFW_JOYSTICK_LAST;
+    static constexpr int maxGamepads  = lastGamepad + 1;
 
 public:
     Gamepad();
