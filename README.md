@@ -1,5 +1,7 @@
 # glgame2d
 
+![CI Workflow](https://github.com/VarunVF/glgame2d/actions/workflows/build.yml/badge.svg)
+
 A 2D game framework in C++23, built on OpenGL 3.3 (desktop) and WebGL 2 (web).
 Supports Windows, Linux, and web via emscripten (experimental).
 
