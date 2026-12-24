@@ -48,10 +48,10 @@ TEST_CASE("Texture isLoaded cases", "[Texture]")
 
     SECTION("From raw pixels")
     {
-        const uint8_t data[] = {};
+        const uint8_t data[] = { 255 };
         glgame2d::Texture texture{glgame2d::Texture::InitFromPixelsParams{
-            .width = 0,
-            .height = 0,
+            .width = 1,
+            .height = 1,
             .pixelData = data,
             .dataFormat = glgame2d::DataFormat::RED,
             .internalFormat = glgame2d::InternalFormat::R8,
