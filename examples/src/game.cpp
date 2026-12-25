@@ -1,3 +1,5 @@
+#include "glgame2d/Keyboard.hpp"
+#include "glgame2d/Mixer.hpp"
 #include <cmath>
 #include <format>
 #include <string>
@@ -48,6 +50,12 @@ bool isActionRightPressed(const glgame2d::Input& input)
         || input.getGamepadJoystickValue(glgame2d::GamepadJoystick::LeftX) > deadzone;
 }
 
+bool isActionToggleAudioPressed(const glgame2d::Input& input)
+{
+    return input.isJustPressed(glgame2d::Key::M);
+}
+
+
 float easeFactor(float deltaTime, float scale)
 {
     return 1 - std::exp(-scale * deltaTime);
@@ -84,8 +92,10 @@ int main()
         terminalVelocity
     };
 
+    bool isMuted = false;
     glgame2d::Mixer mixer;
-    auto music = mixer.load("assets/time_for_adventure.mp3");
+    glgame2d::Sound music = mixer.load("assets/time_for_adventure.mp3");
+    music.setLooping();
     mixer.play(music);
 
     glgame2d::Tilemap tilemap{ "assets/map/map.tmj", pixelArt };
@@ -106,6 +116,7 @@ int main()
         }
 
         glm::vec2 movement{};
+
         input.begin(window);
         if (isActionRightPressed(input))
             movement.x += playerMoveSpeed;
@@ -115,6 +126,15 @@ int main()
             player.setVelocityY(-jumpSpeed);
         if (isActionDownPressed(input))
             movement.y += playerMoveSpeed;
+
+        if (isActionToggleAudioPressed(input) && isMuted) {
+            music.setVolume(1.0f);
+            isMuted = false;
+        }
+        else if (isActionToggleAudioPressed(input)) {
+            music.setVolume(0.0f);
+            isMuted = true;
+        }
 
         player.update(deltaTime, tilemap, movement);
         

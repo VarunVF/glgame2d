@@ -1,6 +1,7 @@
-#include <glgame2d/Mixer.hpp>
+#include "glgame2d/Mixer.hpp"
 
-#include <cstdlib>
+#include <memory>
+#include <utility>
 
 #include <miniaudio.h>
 
@@ -10,46 +11,83 @@
 namespace glgame2d {
 
 
-Mixer::Mixer()
+void Sound::Deleter::operator()(ma_sound* sound) const noexcept
 {
-    ma_result result;
-    result = ma_engine_init(NULL, &m_Engine);
-    if (result != MA_SUCCESS)
-    {
-        logging::error("[Mixer] Failed to initalise engine");
-        std::exit(result);
+    if (ma_sound_get_engine(sound) != nullptr)
+        ma_sound_uninit(sound);
+
+    delete sound;
+}
+
+Sound::Sound(std::filesystem::path audioFilePath, std::unique_ptr<ma_sound, Deleter> resource)
+    : m_Path(std::move(audioFilePath)), m_Resource(std::move(resource))
+{
+}
+
+void Sound::setLooping(bool doLoop)
+{
+    ma_sound_set_looping(m_Resource.get(), doLoop);
+}
+
+void Sound::setVolume(float volume)
+{
+    ma_sound_set_volume(m_Resource.get(), volume);
+}
+
+
+Mixer::Mixer()
+    : m_Engine(), m_IsLoaded(false)
+{
+    ma_result result = ma_engine_init(NULL, &m_Engine);
+    if (result == MA_SUCCESS) {
+        logging::info("[Mixer] Loaded miniaudio {}", ma_version_string());
+        m_IsLoaded = true;
+    } else {
+        logging::error("[Mixer] Failed to initialise miniaudio: {}",
+            ma_result_description(result));
     }
 }
 
 Mixer::~Mixer()
 {
-    ma_engine_uninit(&m_Engine);
+    if (m_IsLoaded)
+        ma_engine_uninit(&m_Engine);
 }
 
-Mixer::Sound Mixer::load(const char* soundFile)
+bool Mixer::isLoaded() const
 {
-    Sound sound;
-    ma_result result;
-
-    result = ma_sound_init_from_file(&m_Engine, soundFile, MA_SOUND_FLAG_DECODE, NULL, NULL, &sound.sound);
-    sound.isLoaded = (result == MA_SUCCESS);
-    return sound;
+    return m_IsLoaded;
 }
 
-void Mixer::play(Sound &sound)
+Sound Mixer::load(std::filesystem::path audioFilePath)
 {
-    if (!sound.isLoaded) {
-        logging::warn("[Mixer] Sound for playing was not loaded correctly");
-        return;
+    if (!m_IsLoaded)
+        return Sound(std::move(audioFilePath), nullptr);
+
+    std::unique_ptr<ma_sound, Sound::Deleter> soundResource(new ma_sound);
+
+#ifdef _WIN32
+    ma_result result = ma_sound_init_from_file_w(&m_Engine, audioFilePath.c_str(),
+        MA_SOUND_FLAG_DECODE, NULL, NULL, soundResource.get());
+#else
+    ma_result result = ma_sound_init_from_file(&m_Engine, audioFilePath.c_str(),
+        MA_SOUND_FLAG_DECODE, NULL, NULL, soundResource.get());
+#endif
+
+    if (result == MA_SUCCESS) {
+        return Sound(std::move(audioFilePath), std::move(soundResource));
+    } else {
+        logging::error("[Mixer] Failed to load {}: {}",
+            audioFilePath.string(), ma_result_description(result));
+        return Sound(std::move(audioFilePath), nullptr);
     }
-
-    ma_sound_start(&sound.sound);
 }
 
-void Mixer::play(const char *soundFile)
+void Mixer::play(const Sound &sound) const
 {
-    // inline sound: play once, then put up for recycling
-    ma_engine_play_sound(&m_Engine, soundFile, NULL);
+    if (sound.isLoaded()) {
+        ma_sound_start(sound.get());
+    }
 }
 
 
