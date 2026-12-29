@@ -23,7 +23,7 @@ public:
 
     virtual void fixedUpdate(const glgame2d::Input& input, float step) {};
     virtual void update(const glgame2d::Input& input, float deltaTime) {};
-    virtual void draw() = 0;
+    virtual void draw(float alpha) = 0;
 
     const Window& window() const { return m_Window; };
     Window& window() { return m_Window; };
