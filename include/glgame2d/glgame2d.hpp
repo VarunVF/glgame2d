@@ -8,6 +8,7 @@
 #include "glgame2d/Entity.hpp"
 #include "glgame2d/Font.hpp"
 #include "glgame2d/FontRenderer.hpp"
+#include "glgame2d/Game.hpp"
 #include "glgame2d/Input.hpp"
 #include "glgame2d/logging.hpp"
 #include "glgame2d/Mixer.hpp"
