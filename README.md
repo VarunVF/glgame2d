@@ -68,6 +68,7 @@ int main()
 - `Clock`: game loop timing.
 - `Entity`: platformer body with gravity, tile collision, and contact queries (`isOnFloor`, `isOnCeiling`, ...).
 - `Font` / `FontRenderer`: TrueType fonts via stb_truetype (ASCII).
+- `Game` / `run`: main loop with fixed timestep updates, variable updates, and drawing.
 - `Input`: query input from keyboard, mouse, and gamepad.
 - `logging`: info/warn/error with a swappable output sink (main thread).
 - `Mixer`: plays sounds via miniaudio.

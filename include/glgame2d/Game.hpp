@@ -21,8 +21,31 @@ public:
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
 
-    virtual void fixedUpdate(const glgame2d::Input& input, float step) {};
-    virtual void update(const glgame2d::Input& input, float deltaTime) {};
+    /**
+     * @brief Run a fixed timestep update. Called zero or more times per frame.
+     *
+     * @param step the time between fixed steps, in seconds
+     *
+     * @note Input::isJustPressed() and Input::isJustReleased() are not yet
+     * reliable here. A press can be missed or seen more than once.
+     */
+    virtual void fixedUpdate(const glgame2d::Input& input, float step) {}
+
+    /**
+     * @brief Run a variable timestep update. Called once per frame.
+     *
+     * @param deltaTime the time since the last frame, in seconds, capped at
+     * the maxDeltaTime passed to run()
+     */
+    virtual void update(const glgame2d::Input& input, float deltaTime) {}
+
+    /**
+     * @brief Render to the screen. Must not change game state.
+     *
+     * @param alpha how far we are from the previous fixed step to the current
+     * one, in the range [0, 1). Blend between those two states for smooth
+     * motion, or ignore it to draw the current state.
+     */
     virtual void draw(float alpha) = 0;
 
     const Window& window() const { return m_Window; };
