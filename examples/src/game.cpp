@@ -84,7 +84,7 @@ public:
             lastFrameTime = deltaTime;
     }
 
-    void draw() override
+    void draw(float alpha) override
     {
         renderer.clear(skyColor);
         renderer.beginScene(camera.getViewProjectionMatrix());
