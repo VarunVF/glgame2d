@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   build:
+    name: ${{ matrix.os }} / ${{ matrix.cpp_compiler }}
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -21,11 +22,10 @@ jobs:
       fail-fast: false
 
       matrix:
-        build_type: [Release]
         include:
-          - { os: ubuntu-24.04,   c_compiler: gcc-14,   cpp_compiler: g++-14 }
-          - { os: ubuntu-24.04,   c_compiler: clang-18, cpp_compiler: clang++-18 }
-          - { os: windows-latest, c_compiler: cl,       cpp_compiler: cl }
+          - { os: ubuntu-24.04,   c_compiler: gcc-14,   cpp_compiler: g++-14,     build_type: Release }
+          - { os: ubuntu-24.04,   c_compiler: clang-18, cpp_compiler: clang++-18, build_type: Release }
+          - { os: windows-latest, c_compiler: cl,       cpp_compiler: cl,         build_type: Release }
 
     steps:
     - uses: actions/checkout@v7
@@ -52,5 +52,9 @@ jobs:
 
     - name: Test
       # Linux only: the Windows runners have no GPU, so no OpenGL 3.3 context.
+      # -noreset: otherwise Xvfb resets when a test closes its last window,
+      # and the next window can fail to open.
       if: runner.os == 'Linux'
-      run: xvfb-run -a ctest --test-dir build --build-config ${{ matrix.build_type }} --output-on-failure
+      run: >
+        xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"
+        ctest --test-dir build --build-config ${{ matrix.build_type }} --output-on-failure
