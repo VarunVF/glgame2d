@@ -48,6 +48,15 @@ public:
      */
     virtual void draw(float alpha) = 0;
 
+    /**
+    * @brief Run the main loop of the game.
+    * 
+    * @param physicsRate how often to run fixed steps for physics, in Hz
+    * @param maxDeltaTime upper limit for deltaTime in seconds, to prevent lag spikes from advancing the game too far
+    * @return exit code
+    */
+    int run(float physicsRate = 60.0f, float maxDeltaTime = 0.1f);
+
     const Window& window() const { return m_Window; };
     Window& window() { return m_Window; };
     float getMaxFrameRate() const { return m_MaxFrameRate; };
@@ -57,15 +66,6 @@ private:
     Window m_Window;
     float m_MaxFrameRate;
 };
-
-/**
- * @brief Run the main loop of the game.
- * 
- * @param physicsRate how often to run fixed steps for physics, in Hz
- * @param maxDeltaTime upper limit for deltaTime in seconds, to prevent lag spikes from advancing the game too far
- * @return exit code
- */
-int run(Game& game, float physicsRate, float maxDeltaTime = 0.1f);
 
 
 } // namespace glgame2d

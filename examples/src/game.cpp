@@ -168,5 +168,5 @@ private:
 int main()
 {
     PlatformerGame game;
-    return glgame2d::run(game, physicsRate);
+    return game.run(physicsRate);
 }

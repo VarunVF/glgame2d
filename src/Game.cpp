@@ -12,41 +12,41 @@
 namespace glgame2d {
 
 
-int run(Game& game, float physicsRate, float maxDeltaTime)
+int Game::run(float physicsRate, float maxDeltaTime)
 {
     assert(physicsRate > 0.0f);
     assert(maxDeltaTime > 0.0f);
 
-    glgame2d::Window& window = game.window();
-    glgame2d::Clock clock(60.0f);
+    const float initialMaxFrameRate = 60.0f;
+    glgame2d::Clock clock(initialMaxFrameRate);
     glgame2d::Input input;
- 
+    
     const float fixedStepTime = 1.0f / physicsRate;
     float deltaTime = 0.0f;
     float accumulatedTime = 0.0f;
 
-    while (!window.shouldClose()) {
+    while (!m_Window.shouldClose()) {
         // Refresh inputs
-        window.pollEvents();
-        input.begin(window);
+        m_Window.pollEvents();
+        input.begin(m_Window);
 
         // Run fixed timestep updates
         accumulatedTime += deltaTime;
         while (accumulatedTime >= fixedStepTime) {
-            game.fixedUpdate(input, fixedStepTime);
+            fixedUpdate(input, fixedStepTime);
             accumulatedTime -= fixedStepTime;
         }
 
         // Run variable timestep updates
-        game.update(input, deltaTime);
+        update(input, deltaTime);
 
         // Render
-        game.draw(accumulatedTime / fixedStepTime);
-        window.swapBuffers();
+        draw(accumulatedTime / fixedStepTime);
+        m_Window.swapBuffers();
         
         // Sleep if framerate is capped and measure deltaTime
-        if (game.getMaxFrameRate() > 0.0f) {
-            clock.setTargetFPS(game.getMaxFrameRate());
+        if (m_MaxFrameRate > 0.0f) {
+            clock.setTargetFPS(m_MaxFrameRate);
             deltaTime = fmin(clock.tick(), maxDeltaTime);
         } else {
             deltaTime = fmin(clock.tick(false), maxDeltaTime);
