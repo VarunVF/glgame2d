@@ -58,3 +58,23 @@ jobs:
       run: >
         xvfb-run -a -s "-screen 0 1280x1024x24 -noreset"
         ctest --test-dir build --build-config ${{ matrix.build_type }} --output-on-failure
+  
+  web:
+    name: web / emscripten
+    runs-on: ubuntu-24.04
+    # Pinned, because the emsdk version also decides the contrib.glfw3 version.
+    container: emscripten/emsdk:7.0.5
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Configure CMake
+      # Disable the tests as they use desktop-only OpenGL functions.
+      run: >
+        emcmake cmake -B build-web
+        -DGLGAME2D_BUILD_TESTS=OFF
+        -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      # This also builds the examples in order to catch missing functions.
+      run: cmake --build build-web --parallel
