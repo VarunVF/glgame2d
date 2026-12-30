@@ -106,7 +106,7 @@ public:
     {
         return input.isHeld(glgame2d::Key::W)
             || input.isHeld(glgame2d::GamepadButton::DpadUp)
-            || input.getGamepadJoystickValue(glgame2d::GamepadJoystick::LeftY) < -deadzone;
+            || input.isHeld(glgame2d::GamepadButton::A);
     }
 
     static bool isActionLeftPressed(const glgame2d::Input& input)
