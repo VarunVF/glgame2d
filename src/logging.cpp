@@ -8,7 +8,7 @@
 #include <io.h>
 #else
 #include <unistd.h>
-#endif
+#endif  // _WIN32
 
 namespace glgame2d::logging {
 

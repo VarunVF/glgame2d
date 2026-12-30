@@ -20,10 +20,17 @@ Window::Window(int width, int height, const char* title, WindowType type, bool h
     if (!glfwInit())
         throw std::runtime_error("[Window] Failed to initalise GLFW");
     
+#ifdef __EMSCRIPTEN__
+    // Load OpenGL 2.0
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+#else
     // Load modern OpenGL 3.3
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+#endif  // __EMSCRIPTEN__
 
     // Get monitor resolution for fullscreen window
     GLFWmonitor* monitor = nullptr;
@@ -73,7 +80,7 @@ Window::Window(int width, int height, const char* title, WindowType type, bool h
         glfwTerminate();
         throw std::runtime_error("[Window] Failed to initialise OpenGL context");
     }
-#endif
+#endif  // __EMSCRIPTEN__
     logging::info("[Window] OpenGL version: {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
 
     float xscale = 0.0f, yscale = 0.0f;
@@ -120,12 +127,18 @@ void Window::pollEvents()
 
 void Window::enableVSync()
 {
+#ifndef __EMSCRIPTEN__
+    // The browser controls the timing for web.
     glfwSwapInterval(1);
+#endif  // __EMSCRIPTEN__
 }
 
 void Window::disableVSync()
 {
+#ifndef __EMSCRIPTEN__
+    // The browser controls the timing for web.
     glfwSwapInterval(0);
+#endif  // __EMSCRIPTEN__
 }
 
 void Window::show()

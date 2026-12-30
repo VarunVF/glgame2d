@@ -61,7 +61,7 @@ void Renderer::setPolygonMode(PolygonMode mode)
             GLCall( glPolygonMode(GL_FRONT_AND_BACK, GL_POINT) );
             break;
     }
-#endif
+#endif  // __EMSCRIPTEN__
 }
 
 void Renderer::beginScene(const glm::mat4& viewProjection) const

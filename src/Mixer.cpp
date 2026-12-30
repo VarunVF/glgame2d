@@ -72,7 +72,7 @@ Sound Mixer::load(std::filesystem::path audioFilePath)
 #else
     ma_result result = ma_sound_init_from_file(&m_Engine, audioFilePath.c_str(),
         MA_SOUND_FLAG_DECODE, NULL, NULL, soundResource.get());
-#endif
+#endif  // _WIN32
 
     if (result == MA_SUCCESS) {
         return Sound(std::move(audioFilePath), std::move(soundResource));

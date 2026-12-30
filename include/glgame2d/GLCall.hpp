@@ -13,7 +13,7 @@ void checkGlError(const char* expression, const char* file, int line);
 } // namespace glgame2d::detail
 
 
-#ifdef NDEBUG
+#if defined(NDEBUG) || defined(__EMSCRIPTEN__)
 #   define GLCall(x) (x)
 #else
 #   define GLCall(x)                                                    \

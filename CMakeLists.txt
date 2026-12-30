@@ -102,10 +102,10 @@ target_compile_definitions(glgame2d PUBLIC
 )
 
 if(EMSCRIPTEN)
-	# Web: WebGL 2 (OpenGL ES 3.0) and Emscripten's GLFW port. These are
-	# link options, PUBLIC so the game's final link picks them up.
+	# Web: WebGL 2 (OpenGL ES 3.0) and contrib.glfw3 port
+	target_compile_options(glgame2d PUBLIC "--use-port=contrib.glfw3")
 	target_link_options(glgame2d PUBLIC
-		"SHELL:-sUSE_GLFW=3"
+		"--use-port=contrib.glfw3"
 		"SHELL:-sMIN_WEBGL_VERSION=2"
 		"SHELL:-sMAX_WEBGL_VERSION=2"
 	)

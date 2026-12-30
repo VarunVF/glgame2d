@@ -26,7 +26,7 @@ static std::string toGLSLES(const char* source)
         src.replace(pos, desktop.size(), web);
     return src;
 }
-#endif
+#endif  // __EMSCRIPTEN__
 
 Shader::Shader(const char* vertexShaderSourceIn, const char* fragmentShaderSourceIn)
     : shaderProgram{ 0 }
@@ -41,7 +41,7 @@ Shader::Shader(const char* vertexShaderSourceIn, const char* fragmentShaderSourc
 #else
     const char* vertexShaderSource = vertexShaderSourceIn;
     const char* fragmentShaderSource = fragmentShaderSourceIn;
-#endif
+#endif  // __EMSCRIPTEN__
 
     unsigned int vertexShader;
     GLCall(vertexShader = glCreateShader(GL_VERTEX_SHADER));

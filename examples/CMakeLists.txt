@@ -18,3 +18,17 @@ target_link_libraries(game PRIVATE glgame2d)
 
 add_executable(font ${FONT_SOURCES})
 target_link_libraries(font PRIVATE glgame2d)
+
+if(EMSCRIPTEN)
+    foreach(example minimal game font)
+        set_target_properties(${example} PROPERTIES SUFFIX ".html")
+        target_link_options(${example} PRIVATE
+            "SHELL:--preload-file \"${CMAKE_CURRENT_SOURCE_DIR}/assets@/assets\""
+            "SHELL:--shell-file \"${CMAKE_CURRENT_SOURCE_DIR}/shell.html\""
+            "-sALLOW_MEMORY_GROWTH=1"
+        )
+        set_property(TARGET ${example} APPEND PROPERTY
+            LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shell.html"
+        )
+    endforeach()
+endif()
