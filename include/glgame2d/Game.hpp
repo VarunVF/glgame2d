@@ -10,7 +10,7 @@ namespace glgame2d {
 class Game
 {
 public:
-    Game(int width, int height, const char* title, Window::WindowType windowType)
+    Game(int width, int height, const char* title, Window::WindowType windowType = glgame2d::Window::WINDOWED)
         : m_Window(width, height, title, windowType), m_MaxFrameRate(0.0f)
     {
         m_Window.enableVSync();

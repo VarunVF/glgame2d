@@ -3,9 +3,31 @@
 constexpr float playerMoveSpeed = 300.0f;
 constexpr int windowWidth = 640, windowHeight = 480;
 
-int main()
+class MinimalGame : public glgame2d::Game
 {
-    glgame2d::Window window{ windowWidth, windowHeight, "glgame2d" };
+public:
+    MinimalGame()
+        : Game(windowWidth, windowHeight, "Minimal example") {}
+    
+    void update(const glgame2d::Input& input, float deltaTime) override
+    {
+        float velocity = 0.0f;
+        if (input.isHeld(glgame2d::Key::Left))
+            velocity -= playerMoveSpeed;
+        if (input.isHeld(glgame2d::Key::Right))
+            velocity += playerMoveSpeed;
+
+        player.position.x += velocity * deltaTime;
+    }
+
+    void draw(float alpha) override
+    {
+        renderer.clear();
+        renderer.beginScene(camera.getViewProjectionMatrix());
+        renderer.drawSprite(player);
+    }
+
+private:
     glgame2d::Renderer renderer;
     glgame2d::Camera camera{{windowWidth, windowHeight}};
     glgame2d::Input input;
@@ -19,27 +41,11 @@ int main()
         glm::vec2{ 32.0f, 32.0f },
         &playerTexture
     };
+};
 
-    float deltaTime = 0.0f;
-    glgame2d::Clock clock{ 60.0f };
 
-    while (!window.shouldClose()) {
-        float velocity = 0.0f;
-        input.begin(window);
-        if (input.isHeld(glgame2d::Key::Left))
-            velocity -= playerMoveSpeed;
-        if (input.isHeld(glgame2d::Key::Right))
-            velocity += playerMoveSpeed;
-
-        player.position.x += velocity * deltaTime;
-        
-        renderer.clear();
-        renderer.beginScene(camera.getViewProjectionMatrix());
-        renderer.drawSprite(player);
-
-        window.swapBuffers();
-        window.pollEvents();
-
-        deltaTime = clock.tick();
-    }
+int main()
+{
+    MinimalGame game;
+    return game.run();
 }

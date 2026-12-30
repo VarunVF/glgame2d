@@ -29,7 +29,7 @@ class PlatformerGame : public glgame2d::Game
 {
 public:
     PlatformerGame()
-        : Game(windowWidth, windowHeight, "glgame2d", glgame2d::Window::WINDOWED)
+        : Game(windowWidth, windowHeight, "Platformer game example")
     {
         window().setIcon("assets/player.png");
         
