@@ -79,7 +79,7 @@ private:
         "\n"
         "void main()\n"
         "{\n"
-        "    fragColor = vec4(texture(u_FontAtlasTexture, texCoord).r) * color;\n"
+        "    fragColor = vec4(color.rgb, color.a * texture(u_FontAtlasTexture, texCoord).r);\n"
         "}\n";
 
 private:
