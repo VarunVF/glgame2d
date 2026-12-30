@@ -15,8 +15,9 @@ include(FetchContent)
 # Obtain GLM
 FetchContent_Declare(
 	glm
-	GIT_REPOSITORY	https://github.com/g-truc/glm.git
-	GIT_TAG 		1.0.1
+	URL			https://github.com/g-truc/glm/archive/refs/tags/1.0.1.tar.gz
+	URL_HASH	SHA256=9f3174561fd26904b23f0db5e560971cbf9b3cbda0b280f04d5c379d03bf234c
+	DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(glm)
 
@@ -28,8 +29,9 @@ if(NOT EMSCRIPTEN)
 	set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 	FetchContent_Declare(
 		glfw
-		GIT_REPOSITORY	https://github.com/glfw/glfw.git
-		GIT_TAG 		3.4
+		URL			https://github.com/glfw/glfw/archive/refs/tags/3.4.tar.gz
+		URL_HASH	SHA256=c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01
+		DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 	)
 	FetchContent_MakeAvailable(glfw)
 endif()
@@ -37,8 +39,9 @@ endif()
 # Obtain nlohmann_json
 FetchContent_Declare(
 	nlohmann_json
-	GIT_REPOSITORY	https://github.com/nlohmann/json.git
-	GIT_TAG			v3.12.0
+	URL			https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz
+	URL_HASH	SHA256=4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187
+	DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(nlohmann_json)
 

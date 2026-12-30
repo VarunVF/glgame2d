@@ -102,8 +102,10 @@ git clone https://github.com/VarunVF/glgame2d.git
 cd glgame2d/
 mkdir build/ && cd build/
 cmake ..
-cmake --build .
+cmake --build . --parallel 8
 ```
+
+To skip building the tests, pass `-DGLGAME2D_BUILD_TESTS=OFF` when configuring.
 
 When compiling on Linux, ensure that dependencies for Wayland and X11 are installed.
 For example, on Debian and derivatives like Ubuntu:
