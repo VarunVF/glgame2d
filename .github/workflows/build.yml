@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+
 jobs:
   build:
     name: ${{ matrix.os }} / ${{ matrix.cpp_compiler }}
@@ -48,7 +51,7 @@ jobs:
 
     - name: Build
       # --config is needed for the multi-config Visual Studio generator.
-      run: cmake --build build --config ${{ matrix.build_type }} --parallel
+      run: cmake --build build --config ${{ matrix.build_type }}
 
     - name: Test
       # Linux only: the Windows runners have no GPU, so no OpenGL 3.3 context.
@@ -77,4 +80,4 @@ jobs:
 
     - name: Build
       # This also builds the examples in order to catch missing functions.
-      run: cmake --build build-web --parallel
+      run: cmake --build build-web
