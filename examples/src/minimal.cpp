@@ -30,7 +30,6 @@ public:
 private:
     glgame2d::Renderer renderer;
     glgame2d::Camera camera{{windowWidth, windowHeight}};
-    glgame2d::Input input;
     
     glgame2d::Texture playerTexture{
         "assets/player.png",
