@@ -20,19 +20,14 @@ Renderer::Renderer()
     GLCall( glUniform1i(m_Shader.uniformLocation("u_Texture"), 0) );
 
     // enable blending
-    GLCall( glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA) );
     GLCall( glEnable(GL_BLEND) );
+    GLCall( glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA,
+                                GL_ONE,       GL_ONE_MINUS_SRC_ALPHA) );
 
     // get uniform locations
     m_ModelLoc          = m_Shader.uniformLocation("u_Model");
     m_ViewProjectionLoc = m_Shader.uniformLocation("u_ViewProjection");
     m_UVrectLoc         = m_Shader.uniformLocation("u_UVrect");
-}
-
-void Renderer::clear() const
-{
-    GLCall( glClearColor(0.0f, 0.0f, 0.0f, 0.0f) );
-    GLCall( glClear(GL_COLOR_BUFFER_BIT) );
 }
 
 void Renderer::clear(const Color &color) const

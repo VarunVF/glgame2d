@@ -24,8 +24,7 @@ public:
 public:
     Renderer();
     
-    void clear() const;
-    void clear(const Color& color) const;
+    void clear(const Color& color = Color{0.0f, 0.0f, 0.0f, 1.0f}) const;
 
     enum class PolygonMode {
         Point,

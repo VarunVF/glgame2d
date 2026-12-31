@@ -46,9 +46,10 @@ void FontRenderer::drawBegin(const Window& window, const Camera& camera)
     m_VertexIndex = 0;
     
     useShaderProgram(true);
-    GLCall( glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA) );
     GLCall( glEnable(GL_BLEND) );
-
+    GLCall( glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA,
+                                GL_ONE,       GL_ONE_MINUS_SRC_ALPHA) );
+    
     auto [width, height] = window.getWindowSize();
     m_PixelScale = 2.0f / height;
     
