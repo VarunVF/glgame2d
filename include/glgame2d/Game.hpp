@@ -25,9 +25,6 @@ public:
      * @brief Run a fixed timestep update. Called zero or more times per frame.
      *
      * @param step the time between fixed steps, in seconds
-     *
-     * @note Input::isJustPressed() and Input::isJustReleased() are not yet
-     * reliable here. A press can be missed or seen more than once.
      */
     virtual void fixedUpdate(const glgame2d::Input& input, float step) {}
 

@@ -14,7 +14,10 @@ class Input
 public:
     Input();
 
-    void begin(const Window& window);
+    void refresh(const Window& window);
+
+    void beginFixedStep();
+    void endFixedStep();
 
     bool isJustPressed(Key key) const;
     bool isJustReleased(Key key) const;
@@ -36,6 +39,7 @@ private:
     Gamepad m_Gamepad;
     Keyboard m_Keyboard;
     Mouse m_Mouse;
+    bool m_InFixedStep;
 };
 
 

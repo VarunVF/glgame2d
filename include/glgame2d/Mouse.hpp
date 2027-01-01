@@ -1,10 +1,10 @@
 #pragma once
 
-#include <bitset>
 #include <cstddef>
 
 #include <GLFW/glfw3.h>
 
+#include "glgame2d/ButtonState.hpp"
 #include "glgame2d/Window.hpp"
 
 
@@ -35,20 +35,23 @@ class Mouse
 public:
     Mouse();
 
-    void begin(const Window& window);
+    void refresh(const Window& window);
 
     bool isButtonJustPressed(MouseButton button) const;
+    bool isButtonJustPressedInStep(MouseButton button) const;
     bool isButtonJustReleased(MouseButton button) const;
+    bool isButtonJustReleasedInStep(MouseButton button) const;
     bool isButtonHeld(MouseButton button) const;
 
     MousePosition getPosition(const Window& window) const;
+
+    void clearPending();
 
 private:
     static constexpr std::size_t bitCount = static_cast<std::size_t>(MouseButton::Last) + 1;
 
 private:
-    std::bitset<bitCount> m_OldButtons;
-    std::bitset<bitCount> m_NewButtons;
+    ButtonState<bitCount> m_Buttons;
 };
 
 

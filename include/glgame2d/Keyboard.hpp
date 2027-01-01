@@ -1,10 +1,10 @@
 #pragma once
 
-#include <bitset>
 #include <cstddef>
 
 #include <GLFW/glfw3.h>
 
+#include "glgame2d/ButtonState.hpp"
 #include "glgame2d/Window.hpp"
 
 
@@ -144,18 +144,21 @@ class Keyboard
 public:
     Keyboard();
 
-    void begin(const Window& window);
+    void refresh(const Window& window);
 
     bool isKeyJustPressed(Key key) const;
+    bool isKeyJustPressedInStep(Key key) const;
     bool isKeyJustReleased(Key key) const;
+    bool isKeyJustReleasedInStep(Key key) const;
     bool isKeyHeld(Key key) const;
+
+    void clearPending();
 
 private:
     static constexpr std::size_t bitCount = static_cast<std::size_t>(Key::Last) + 1;
 
 private:
-    std::bitset<bitCount> m_OldKeys;
-    std::bitset<bitCount> m_NewKeys;
+    ButtonState<bitCount> m_Keys;
 };
 
 

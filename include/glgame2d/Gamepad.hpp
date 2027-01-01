@@ -1,9 +1,12 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <source_location>
 
 #include <GLFW/glfw3.h>
+
+#include "glgame2d/ButtonState.hpp"
 
 
 namespace glgame2d {
@@ -25,6 +28,8 @@ enum class GamepadButton {
     DpadRight   = GLFW_GAMEPAD_BUTTON_DPAD_RIGHT,
     DpadDown    = GLFW_GAMEPAD_BUTTON_DPAD_DOWN,
     DpadLeft    = GLFW_GAMEPAD_BUTTON_DPAD_LEFT,
+    Last        = DpadLeft,
+
     Cross       = A,
     Circle      = B,
     Square      = X,
@@ -61,6 +66,11 @@ public:
     static constexpr int firstGamepad = GLFW_JOYSTICK_1;
     static constexpr int lastGamepad  = GLFW_JOYSTICK_LAST;
     static constexpr int maxGamepads  = lastGamepad + 1;
+    static constexpr int buttonCount  = static_cast<int>(GamepadButton::Last) + 1;
+    static constexpr int axisCount    = 6;
+
+private:
+    using AxisState = std::array<float, axisCount>;
 
 public:
     Gamepad();
@@ -71,13 +81,15 @@ public:
     static bool isPresent(int id = 0);
 
     /**
-     * @brief Begin the gamepad input for this frame.
+     * @brief Read the latest gamepad state. Call once per frame.
      * Must be called before checking button or joystick states.
      */
-    void begin();
+    void refresh();
 
     bool isButtonJustPressed(GamepadButton button, int id = 0) const;
+    bool isButtonJustPressedInStep(GamepadButton button, int id = 0) const;
     bool isButtonJustReleased(GamepadButton button, int id = 0) const;
+    bool isButtonJustReleasedInStep(GamepadButton button, int id = 0) const;
     bool isButtonHeld(GamepadButton button, int id = 0) const;
 
     /**
@@ -100,14 +112,16 @@ public:
      */
     float getTriggerValue(GamepadTrigger trigger, int id = 0) const;
 
+    void clearPending();
+
 private:
     static void eventCallback(int id, int event);
     static bool validateID(int id,
         std::source_location location = std::source_location::current());
 
 private:
-    std::array<GLFWgamepadstate, maxGamepads> m_OldState;
-    std::array<GLFWgamepadstate, maxGamepads> m_NewState;
+    std::array<ButtonState<buttonCount>, maxGamepads> m_GamepadButtons;
+    std::array<AxisState, maxGamepads> m_GamepadAxes;
 };
 
 

@@ -40,25 +40,23 @@ static void runFrame(void* arg)
     float& deltaTime = data->deltaTime;
     float& accumulatedTime = data->accumulatedTime;
 
-    // Refresh inputs
     window.pollEvents();
-    input.begin(window);
+    input.refresh(window);
 
-    // Run fixed timestep updates
     accumulatedTime += deltaTime;
     while (accumulatedTime >= fixedStepTime) {
+        input.beginFixedStep();
         game.fixedUpdate(input, fixedStepTime);
         accumulatedTime -= fixedStepTime;
+        input.endFixedStep();
     }
 
-    // Run variable timestep updates
     game.update(input, deltaTime);
 
-    // Render
     game.draw(accumulatedTime / fixedStepTime);
     window.swapBuffers();
     
-    // Sleep if framerate is capped and measure deltaTime
+    // Sleep if applicable and measure deltaTime
 #ifdef __EMSCRIPTEN__
     // The browser controls the timing for web.
     deltaTime = fmin(clock.tick(false), maxDeltaTime);

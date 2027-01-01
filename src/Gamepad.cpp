@@ -1,5 +1,6 @@
 #include "glgame2d/Gamepad.hpp"
 
+#include <bitset>
 #include <cassert>
 #include <cstddef>
 
@@ -12,7 +13,7 @@ namespace glgame2d {
 
 
 Gamepad::Gamepad()
-    : m_OldState{}, m_NewState{}
+    : m_GamepadButtons(), m_GamepadAxes()
 {
     for (int id = firstGamepad; id < maxGamepads; id++)
     {
@@ -33,8 +34,8 @@ Gamepad::Gamepad()
                 logging::warn("[Gamepad] Device ID {} has no known gamepad mapping", id);
         }
 
-        m_NewState[id].axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER] = -1;
-        m_NewState[id].axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] = -1;
+        m_GamepadAxes[id][GLFW_GAMEPAD_AXIS_LEFT_TRIGGER]  = -1;
+        m_GamepadAxes[id][GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] = -1;
     }
 
     glfwSetJoystickCallback(eventCallback);
@@ -48,18 +49,25 @@ bool Gamepad::isPresent(int id)
     return glfwJoystickIsGamepad(id);
 }
 
-void Gamepad::begin()
+void Gamepad::refresh()
 {
-    m_OldState = m_NewState;
-    m_NewState = {};
-
     for (int id = firstGamepad; id < maxGamepads; id++)
     {
-        if (glfwGetGamepadState(id, &m_NewState[id]) == GLFW_FALSE)
+        GLFWgamepadstate state;
+        if (glfwGetGamepadState(id, &state) == GLFW_FALSE)
         {
-            m_NewState[id].axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER] = -1;
-            m_NewState[id].axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] = -1;
+            state = {};
+            state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER]  = -1;
+            state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] = -1;
         }
+        
+        std::bitset<buttonCount> held;
+        for (std::size_t i = 0; i < buttonCount; i++)
+            held[i] = state.buttons[i];
+        m_GamepadButtons[id].refresh(held);
+
+        for (std::size_t i = 0; i < axisCount; i++)
+            m_GamepadAxes[id][i] = state.axes[i];
     }
 }
 
@@ -68,17 +76,31 @@ bool Gamepad::isButtonJustPressed(GamepadButton button, int id) const
     if (!validateID(id))
         return false;
 
-    std::size_t index = static_cast<std::size_t>(button);
-    return !m_OldState[id].buttons[index] && m_NewState[id].buttons[index];
+    return m_GamepadButtons[id].isJustPressed(static_cast<std::size_t>(button));
+}
+
+bool Gamepad::isButtonJustPressedInStep(GamepadButton button, int id) const
+{
+    if (!validateID(id))
+        return false;
+
+    return m_GamepadButtons[id].isJustPressedInStep(static_cast<std::size_t>(button));
 }
 
 bool Gamepad::isButtonJustReleased(GamepadButton button, int id) const
 {
     if (!validateID(id))
         return false;
-    
-    std::size_t index = static_cast<std::size_t>(button);
-    return m_OldState[id].buttons[index] && !m_NewState[id].buttons[index];
+
+    return m_GamepadButtons[id].isJustReleased(static_cast<std::size_t>(button));
+}
+
+bool Gamepad::isButtonJustReleasedInStep(GamepadButton button, int id) const
+{
+    if (!validateID(id))
+        return false;
+
+    return m_GamepadButtons[id].isJustReleasedInStep(static_cast<std::size_t>(button));
 }
 
 bool Gamepad::isButtonHeld(GamepadButton button, int id) const
@@ -86,8 +108,7 @@ bool Gamepad::isButtonHeld(GamepadButton button, int id) const
     if (!validateID(id))
         return false;
     
-    std::size_t index = static_cast<std::size_t>(button);
-    return m_NewState[id].buttons[index];
+    return m_GamepadButtons[id].isHeld(static_cast<std::size_t>(button));
 }
 
 float Gamepad::getJoystickValue(GamepadJoystick joystickAxis, int id) const
@@ -96,7 +117,7 @@ float Gamepad::getJoystickValue(GamepadJoystick joystickAxis, int id) const
         return 0.0f;
 
     std::size_t index = static_cast<std::size_t>(joystickAxis);
-    return m_NewState[id].axes[index];
+    return m_GamepadAxes[id][index];
 }
 
 float Gamepad::getTriggerValue(GamepadTrigger trigger, int id) const
@@ -105,8 +126,15 @@ float Gamepad::getTriggerValue(GamepadTrigger trigger, int id) const
         return 0.0f;
 
     std::size_t index = static_cast<std::size_t>(trigger);
-    return (m_NewState[id].axes[index] + 1.0f) / 2.0f;
+    return (m_GamepadAxes[id][index] + 1.0f) / 2.0f;
 }
+
+void Gamepad::clearPending()
+{
+    for (auto& gamepad : m_GamepadButtons)
+        gamepad.clearPending();
+}
+
 
 void Gamepad::eventCallback(int id, int event)
 {

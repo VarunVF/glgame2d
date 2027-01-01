@@ -16,13 +16,13 @@ TEST_CASE("A missing gamepad reads as at rest", "[Gamepad]")
     if (glgame2d::Gamepad::isPresent(id))
         SKIP("A gamepad is connected at the last ID");
 
-    // The state must be at rest both before and after the first begin()
-    const bool callBegin = GENERATE(false, true);
-    CAPTURE(callBegin);
+    // The state must be at rest both before and after the first refresh()
+    const bool callRefresh = GENERATE(false, true);
+    CAPTURE(callRefresh);
 
     glgame2d::Gamepad gamepad;
-    if (callBegin)
-        gamepad.begin();
+    if (callRefresh)
+        gamepad.refresh();
 
     SECTION("Buttons read as at rest")
     {

@@ -1,5 +1,8 @@
 #include "glgame2d/Keyboard.hpp"
 
+#include <bitset>
+#include <cstddef>
+
 #include <GLFW/glfw3.h>
 
 
@@ -7,35 +10,47 @@ namespace glgame2d {
 
 
 Keyboard::Keyboard()
-    : m_OldKeys{}, m_NewKeys{}
+    : m_Keys()
 {
 }
 
-void Keyboard::begin(const Window& window)
+void Keyboard::refresh(const Window& window)
 {
-    m_OldKeys = m_NewKeys;
-    m_NewKeys = 0;
-
+    std::bitset<bitCount> held;
     for (int i = 0; i < static_cast<int>(Key::Last) + 1; i++)
-        m_NewKeys[i] = glfwGetKey(window.getGLFWWindow(), i) == GLFW_PRESS;
+        held[i] = glfwGetKey(window.getGLFWWindow(), i) == GLFW_PRESS;
+    
+    m_Keys.refresh(held);
 }
 
 bool Keyboard::isKeyJustPressed(Key key) const
 {
-    std::size_t index = static_cast<std::size_t>(key);
-    return !m_OldKeys[index] && m_NewKeys[index];
+    return m_Keys.isJustPressed(static_cast<std::size_t>(key));
+}
+
+bool Keyboard::isKeyJustPressedInStep(Key key) const
+{
+    return m_Keys.isJustPressedInStep(static_cast<std::size_t>(key));
 }
 
 bool Keyboard::isKeyJustReleased(Key key) const
 {
-    std::size_t index = static_cast<std::size_t>(key);
-    return m_OldKeys[index] && !m_NewKeys[index];
+    return m_Keys.isJustReleased(static_cast<std::size_t>(key));
+}
+
+bool Keyboard::isKeyJustReleasedInStep(Key key) const
+{
+    return m_Keys.isJustReleasedInStep(static_cast<std::size_t>(key));
 }
 
 bool Keyboard::isKeyHeld(Key key) const
 {
-    std::size_t index = static_cast<std::size_t>(key);
-    return m_NewKeys[index];
+    return m_Keys.isHeld(static_cast<std::size_t>(key));
+}
+
+void Keyboard::clearPending()
+{
+    m_Keys.clearPending();
 }
 
 
