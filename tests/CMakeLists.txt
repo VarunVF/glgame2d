@@ -17,6 +17,7 @@ include(Catch)
 
 add_executable(glgame2d_tests
     "tests.cpp"
+    "button_state_tests.cpp"
     "camera_tests.cpp"
     "entity_tests.cpp"
     "font_renderer_tests.cpp"
